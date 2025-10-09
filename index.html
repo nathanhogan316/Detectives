@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Hitchin History Detectives</title>
+    <title>Hitchin History Detectives - Static</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
     <style>
@@ -30,28 +30,29 @@
             padding: 0.5rem;
             font-size: 0.875rem;
         }
+        /* Custom class for message box transition */
+        .message-show {
+            transform: translate-y-0 !important;
+        }
     </style>
 </head>
 <body class="p-4 md:p-8">
 
     <div id="app" class="max-w-xl mx-auto">
         
-        <!-- Header -->
         <header class="text-center mb-6">
             <h1 class="text-3xl font-extrabold text-indigo-800 tracking-tight">
                 <span class="text-yellow-600">🕵️</span> Hitchin History Detectives
             </h1>
-            <p class="text-lg text-gray-600 mt-1">Scout Trail - Town Centre</p>
+            <p class="text-lg text-gray-600 mt-1">Scout Trail - Town Centre Mission</p>
         </header>
 
-        <!-- Timer Display -->
         <div id="timer-display" class="text-center mb-6 p-3 bg-indigo-500 text-white rounded-xl shadow-lg hidden">
             <span class="text-sm font-medium uppercase opacity-80">Mission Time:</span>
             <span id="timer-value" class="text-2xl font-extrabold ml-2">00:00:00</span>
             <span id="penalty-display" class="text-sm block mt-1 opacity-70 italic"></span>
         </div>
         
-        <!-- Loading Spinner for Firebase -->
         <div id="loading" class="text-center p-8 text-gray-500 hidden">
             <svg class="animate-spin h-8 w-8 text-indigo-500 mx-auto mb-3" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
                 <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
@@ -61,187 +62,106 @@
         </div>
 
 
-        <!-- Main View Container -->
         <div id="main-view" class="bg-white p-4 sm:p-6 rounded-xl shadow-lg">
-            <!-- Content will be injected here (Home, Trail, Final, Leaderboard, Tracker) -->
-        </div>
+            </div>
 
-        <!-- Notification/Message Box -->
         <div id="message-box" class="fixed bottom-0 left-0 right-0 p-4 transform translate-y-full transition-transform duration-300 ease-out z-50">
             <div id="message-content" class="bg-indigo-600 text-white text-center py-3 px-4 rounded-xl shadow-2xl font-semibold">
-                <!-- Messages go here -->
-            </div>
+                </div>
         </div>
 
     </div>
 
-    <script type="module">
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-        import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-        import { getFirestore, addDoc, onSnapshot, collection, serverTimestamp, setLogLevel, doc, setDoc, deleteDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+    <script>
         
-        setLogLevel('debug'); // Enable Firestore logging
-
-        // --- GLOBAL & FIREBASE SETUP ---
-
-        let db;
-        let auth;
-        let userId = null;
+        // --- CONSTANTS & CONFIGURATION ---
         
-        // Mandatory global variables for Canvas environment
-        const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
-        const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : {};
+        const BYPASS_KEY = 'NPH'; // Admin bypass key (e.g., 'NPH')
         
-        // Master Key for testing flow
-        const BYPASS_KEY = 'NPH'; 
+        // STATIC PLACEHOLDER DATA (Leaderboard/Tracker are non-functional in this version)
+        const STATIC_LEADERBOARD_DATA = [
+            { teamName: 'Eagles (T A)', durationSeconds: 3200, penaltySeconds: 0, currentTrail: 'A' },
+            { teamName: 'Wolves (T C)', durationSeconds: 3850, penaltySeconds: 300, currentTrail: 'C' },
+            { teamName: 'Cobras (T B)', durationSeconds: 4100, penaltySeconds: 0, currentTrail: 'B' },
+            { teamName: 'Stags (T D)', durationSeconds: 4500, penaltySeconds: 600, currentTrail: 'D' }
+        ].sort((a, b) => a.durationSeconds - b.durationSeconds);
+        
+        const STATIC_PROGRESS_DATA = [
+            { teamName: 'Lions', currentTrail: 'A', elapsedSeconds: 1200, penaltySeconds: 0, cluesSolvedCount: 2, isFinished: false },
+            { teamName: 'Bears', currentTrail: 'D', elapsedSeconds: 2100, penaltySeconds: 300, cluesSolvedCount: 5, isFinished: false },
+        ].sort((a, b) => a.elapsedSeconds - b.elapsedSeconds);
 
-        // Fixed Teams and Route Assignments
         const TEAM_ROUTES = {
-            'Eagles': 'A',
-            'Cobras': 'B',
-            'Wolves': 'C',
-            'Stags': 'D'
+            'Eagles': 'A', 'Cobras': 'B', 'Wolves': 'C', 'Stags': 'D'
+        };
+        const TRAILS_ORDER = {
+            'A': [1, 5, 2, 3, 6, 7, 4, 8], 'B': [4, 5, 6, 7, 8, 1, 2, 3],
+            'C': [6, 7, 8, 1, 3, 4, 5, 2], 'D': [7, 8, 1, 5, 2, 6, 3, 4],
+        };
+        const START_LOCATIONS = {
+            'A': 'St Mary\'s Church', 'B': 'Market Place', 'C': 'British Schools Museum', 'D': 'Hitchin Priory'
+        };
+        const TRAIL_FINAL = "THE PAST BELONGS TO THOSE WHO SEEK IT";
+        const TRAIL_CLUES = {
+            1: { name: "A Place of Quiet Recreation", description: "Find the stone plaque near the riverside. What **year** did this place of 'quiet recreation' open?", answer: '1982', hint: "The year is in the late 20th century, look for a date format like '19XX' near the water." },
+            2: { name: "The Hidden Marker", description: "Near the church gate, look for a small stone with carved **initials**. What are they?", answer: 'W.W.W.', hint: "The initials belong to a historical figure who donated to the church. Look low to the ground." },
+            3: { name: "The Church That Built a Town", description: "Find the oldest date carved into the stonework of St Mary's Church. State the **Century** (e.g., '15th Century').", answer: '15th Century', hint: "Check the base of the main tower; the stonework dates back to the 1400s." },
+            4: { name: "Market Mysteries", description: "At the Rose & Crown sign in the Market Place, how many **crowns** can you count?", answer: '3', hint: "Look carefully at the physical sign and not the building's facade." },
+            5: { name: "The Bread and the Bell", description: "At The Sun Inn, find the year on the building. Subtract **1600** from that year. (Answer is the result, e.g., '-61').", answer: '-61', hint: "The year carved above the door is 1539." },
+            6: { name: "The School That Taught a Nation", description: "On the blue plaque at the British Schools Museum, add the **two years** mentioned together. (Answer is the total number, e.g., '3667').", answer: '3667', hint: "The years listed on the plaque are 1810 and 1857." },
+            7: { name: "The Priory Puzzle", description: "Find the year Hitchin Priory was **founded** and the **family name** who owned it until 1964. (Answer format: YEAR/FAMILY NAME, e.g., '1317/RADCLIFFE').", answer: '1317/RADCLIFFE', hint: "The priory was founded by a religious order in the 14th century, and the family name starts with 'R'." },
+            8: { name: "The Lost Translator", description: "Find the house linked to a Bible translator on Tilehouse Street. Take the number of **letters** in their first name and multiply by **2**.", answer: '14', hint: "The translator is George Sale, look for the plaque on the relevant house." },
         };
 
-        const APP_STATE = {
-            view: 'home', // 'home', 'trail', 'final', 'submit', 'leaderboard', 'tracker'
-            isAuthReady: false,
+        // --- STATE MANAGEMENT ---
+
+        let timerInterval = null;
+
+        // Reactive State Object using Proxy
+        const stateHandler = {
+            set(target, property, value) {
+                target[property] = value;
+                // Only save/render if not a temporary property
+                if (!['showResetConfirm'].includes(property)) {
+                    saveStateToLocalStorage();
+                }
+                if (property === 'view') {
+                    pauseTimer();
+                    if (value === 'trail' && !target.endTime) startTimer();
+                }
+                render();
+                return true;
+            }
+        };
+
+        const loadInitialState = () => ({
+            view: localStorage.getItem('hitchinTrail') ? 'trail' : 'home',
             currentTrail: localStorage.getItem('hitchinTrail') || null, 
             startTime: localStorage.getItem('hitchinTrailStartTime') ? parseInt(localStorage.getItem('hitchinTrailStartTime')) : null,
             endTime: localStorage.getItem('hitchinTrailEndTime') ? parseInt(localStorage.getItem('hitchinTrailEndTime')) : null, 
-            timerInterval: null,
             answers: JSON.parse(localStorage.getItem('hitchinTrailAnswers')) || {},
             attempts: JSON.parse(localStorage.getItem('hitchinTrailAttempts')) || {}, 
             penaltySeconds: parseInt(localStorage.getItem('hitchinTrailPenaltySeconds')) || 0, 
             teamName: localStorage.getItem('hitchinTeamName') || '', 
-            leaderboardData: [],
-            liveProgressData: [], // NEW: Data for the live tracker
-            isSubmitted: localStorage.getItem('hitchinIsSubmitted') === 'true' || false, 
-            showResetConfirm: false, 
-        };
-
-        const LEADERBOARD_COLLECTION = `artifacts/${appId}/public/data/detective_results`;
-        const LIVE_PROGRESS_COLLECTION = `artifacts/${appId}/public/data/active_missions`; 
-
-        const initFirebase = async () => {
-            document.getElementById('loading').classList.remove('hidden');
-            try {
-                // Initialize
-                const app = initializeApp(firebaseConfig);
-                db = getFirestore(app);
-                auth = getAuth(app);
-                
-                // Sign In
-                if (typeof __initial_auth_token !== 'undefined') {
-                    await signInWithCustomToken(auth, __initial_auth_token);
-                } else {
-                    await signInAnonymously(auth);
-                }
-                
-                // Set up auth state change listener
-                onAuthStateChanged(auth, (user) => {
-                    userId = user ? user.uid : 'anon-' + (crypto.randomUUID ? crypto.randomUUID() : Math.random().toString(36).substring(2, 9));
-                    APP_STATE.isAuthReady = true;
-                    document.getElementById('loading').classList.add('hidden');
-                    console.log("Firebase initialized. User ID:", userId);
-
-                    // IMPORTANT: Start listening *only* after auth state is confirmed
-                    render();
-                    listenToLeaderboard();
-                    listenToLiveProgress(); 
-                });
-            } catch (error) {
-                console.error("Error initializing Firebase:", error);
-                showMessage("Error loading team data service. Check console.", 5000);
-                document.getElementById('loading').classList.add('hidden');
-            }
-        };
+            isSubmitted: localStorage.getItem('hitchinIsSubmitted') === 'true' || false,
+            showResetConfirm: false,
+        });
         
-        // --- FIX: Added check for 'db' and improved error logging ---
-        const listenToLeaderboard = () => {
-            if (!db) {
-                console.error("Attempted to listen to Leaderboard before DB was initialized.");
-                return;
-            }
-            const q = collection(db, LEADERBOARD_COLLECTION);
-            onSnapshot(q, (snapshot) => {
-                const results = [];
-                snapshot.forEach(doc => {
-                    results.push({ id: doc.id, ...doc.data() });
-                });
-                
-                results.sort((a, b) => a.durationSeconds - b.durationSeconds);
-                
-                APP_STATE.leaderboardData = results;
-                
-                if (APP_STATE.view === 'leaderboard' || APP_STATE.view === 'final' || APP_STATE.view === 'submit') {
-                    render();
-                }
-            }, (error) => {
-                console.error("Leaderboard Snapshot Error Code:", error.code, "Message:", error.message);
-                showMessage("Leaderboard data failed to load. Check console for details.", 5000);
-            });
+        const APP_STATE = new Proxy(loadInitialState(), stateHandler);
+
+
+        // --- UTILITY FUNCTIONS ---
+
+        const saveStateToLocalStorage = () => {
+            localStorage.setItem('hitchinTrailAnswers', JSON.stringify(APP_STATE.answers));
+            localStorage.setItem('hitchinTrailAttempts', JSON.stringify(APP_STATE.attempts)); 
+            localStorage.setItem('hitchinTrailPenaltySeconds', APP_STATE.penaltySeconds); 
+            localStorage.setItem('hitchinTeamName', APP_STATE.teamName);
+            localStorage.setItem('hitchinTrail', APP_STATE.currentTrail);
+            localStorage.setItem('hitchinTrailStartTime', APP_STATE.startTime);
+            localStorage.setItem('hitchinTrailEndTime', APP_STATE.endTime);
+            localStorage.setItem('hitchinIsSubmitted', APP_STATE.isSubmitted);
         };
-        
-        // --- FIX: Added check for 'db' and improved error logging ---
-        const listenToLiveProgress = () => {
-            if (!db) {
-                console.error("Attempted to listen to Live Progress before DB was initialized.");
-                return;
-            }
-            const q = collection(db, LIVE_PROGRESS_COLLECTION);
-            onSnapshot(q, (snapshot) => {
-                const results = [];
-                snapshot.forEach(doc => {
-                    results.push({ id: doc.id, ...doc.data() });
-                });
-                
-                // Sort by elapsed time for the tracker
-                results.sort((a, b) => a.elapsedSeconds - b.elapsedSeconds);
-                
-                APP_STATE.liveProgressData = results;
-                
-                if (APP_STATE.view === 'tracker') {
-                    render();
-                }
-            }, (error) => {
-                console.error("Live Progress Snapshot Error Code:", error.code, "Message:", error.message);
-                showMessage("Live Tracker data failed to load. Check console for details.", 5000);
-            });
-        };
-
-
-        // --- TRAIL DATA (Unchanged) ---
-        
-        const TRAIL_CLUES = {
-            1: { name: "A Place of Quiet Recreation", description: "Find the stone plaque near the riverside. What year did this place of 'quiet recreation' open?", answer: '1982', hint: "The year is in the late 20th century, look for a date format like '19XX' near the water." },
-            2: { name: "The Hidden Marker", description: "Near the church gate, look for a small stone with carved initials. What are they?", answer: 'W.W.W.', hint: "The initials belong to a historical figure who donated to the church. Look low to the ground." },
-            3: { name: "The Church That Built a Town", description: "Find the oldest date carved into the stonework of St Mary's Church. State the Century.", answer: '15th Century', hint: "Check the base of the main tower; the stonework dates back to the 1400s." },
-            4: { name: "Market Mysteries", description: "At the Rose & Crown sign in the Market Place, how many crowns can you count?", answer: '3', hint: "Look carefully at the physical sign and not the building's facade." },
-            5: { name: "The Bread and the Bell", description: "At The Sun Inn, find the year on the building. Subtract 1600 from that year.", answer: '-61', hint: "The year carved above the door is 1539." },
-            6: { name: "The School That Taught a Nation", description: "On the blue plaque at the British Schools Museum, add the two years mentioned together. (Answer is the total number).", answer: '3667', hint: "The years listed on the plaque are 1810 and 1857." },
-            7: { name: "The Priory Puzzle", description: "Find the year Hitchin Priory was founded and the family name who owned it until 1964. (Answer format: YEAR/FAMILY NAME).", answer: '1317/RADCLIFFE', hint: "The priory was founded by a religious order in the 14th century, and the family name starts with 'R'." },
-            8: { name: "The Lost Translator", description: "Find the house linked to a Bible translator on Tilehouse Street. Take the number of letters in their first name and multiply by 2.", answer: '14', hint: "The translator is George Sale, look for the plaque on the relevant house." },
-        };
-
-        const TRAIL_FINAL = "THE PAST BELONGS TO THOSE WHO SEEK IT";
-        
-        const TRAILS_ORDER = {
-            'A': [1, 5, 2, 3, 6, 7, 4, 8], 
-            'B': [4, 5, 6, 7, 8, 1, 2, 3],
-            'C': [6, 7, 8, 1, 3, 4, 5, 2],
-            'D': [7, 8, 1, 5, 2, 6, 3, 4],
-        };
-
-        const START_LOCATIONS = {
-            'A': 'St Mary\'s Church',
-            'B': 'Market Place',
-            'C': 'British Schools Museum',
-            'D': 'Hitchin Priory'
-        };
-
-
-        // --- TIMER & UTILITY FUNCTIONS (Unchanged) ---
 
         const formatTime = (totalSeconds) => {
             const hours = Math.floor(totalSeconds / 3600);
@@ -257,89 +177,7 @@
             const elapsed = Math.floor((end - APP_STATE.startTime) / 1000);
             return elapsed + APP_STATE.penaltySeconds; 
         };
-
-        const updateTimerDisplay = () => {
-            const timerElement = document.getElementById('timer-value');
-            const displayElement = document.getElementById('timer-display');
-            const penaltyElement = document.getElementById('penalty-display');
-
-            if (!APP_STATE.startTime || APP_STATE.endTime) {
-                clearInterval(APP_STATE.timerInterval);
-                APP_STATE.timerInterval = null;
-                if (!APP_STATE.startTime) {
-                    displayElement.classList.add('hidden');
-                }
-                const totalElapsed = calculateElapsedSeconds();
-                 if (APP_STATE.endTime) {
-                    timerElement.textContent = formatTime(totalElapsed);
-                }
-
-                if (APP_STATE.penaltySeconds > 0) {
-                    penaltyElement.textContent = `(+${Math.round(APP_STATE.penaltySeconds / 60)} min penalty applied)`;
-                } else {
-                    penaltyElement.textContent = '';
-                }
-                return;
-            }
-
-            displayElement.classList.remove('hidden');
-            const elapsedSeconds = calculateElapsedSeconds();
-            timerElement.textContent = formatTime(elapsedSeconds);
-            if (APP_STATE.penaltySeconds > 0) {
-                penaltyElement.textContent = `(+${Math.round(APP_STATE.penaltySeconds / 60)} min penalty)`;
-            } else {
-                penaltyElement.textContent = '';
-            }
-        };
-
-        const startTimer = () => {
-            if (APP_STATE.endTime || APP_STATE.timerInterval) return;
-
-            if (!APP_STATE.startTime) {
-                APP_STATE.startTime = Date.now();
-                localStorage.setItem('hitchinTrailStartTime', APP_STATE.startTime);
-            }
-            
-            APP_STATE.timerInterval = setInterval(updateTimerDisplay, 1000);
-            updateTimerDisplay();
-        };
-
-        const pauseTimer = () => {
-            clearInterval(APP_STATE.timerInterval);
-            APP_STATE.timerInterval = null;
-        }
-
-        const showMessage = (message, duration = 2000) => {
-            const box = document.getElementById('message-box');
-            const content = document.getElementById('message-content');
-            content.textContent = message;
-            box.classList.remove('translate-y-full');
-            box.classList.add('translate-y-0');
-
-            setTimeout(() => {
-                box.classList.remove('translate-y-0');
-                box.classList.add('translate-y-full');
-            }, duration);
-        };
-
-        const saveState = () => {
-            localStorage.setItem('hitchinTrailAnswers', JSON.stringify(APP_STATE.answers));
-            localStorage.setItem('hitchinTrailAttempts', JSON.stringify(APP_STATE.attempts)); 
-            localStorage.setItem('hitchinTrailPenaltySeconds', APP_STATE.penaltySeconds); 
-            localStorage.setItem('hitchinTeamName', APP_STATE.teamName);
-            localStorage.setItem('hitchinTrail', APP_STATE.currentTrail);
-            localStorage.setItem('hitchinTrailStartTime', APP_STATE.startTime);
-            localStorage.setItem('hitchinTrailEndTime', APP_STATE.endTime);
-            localStorage.setItem('hitchinIsSubmitted', APP_STATE.isSubmitted);
-            
-            // Only update live progress if the mission is running (has a start time but no end time)
-            if (APP_STATE.teamName && APP_STATE.startTime && !APP_STATE.endTime) {
-                updateLiveProgress();
-            }
-
-            render();
-        };
-
+        
         const getClueDisplayState = (clueNumber) => {
             return APP_STATE.answers[clueNumber] === TRAIL_CLUES[clueNumber].answer ? 'solved' : 'unsolved';
         };
@@ -348,49 +186,87 @@
             return Object.keys(TRAIL_CLUES).every(clueNum => getClueDisplayState(clueNum) === 'solved');
         };
         
-        const resetGame = (confirm = false) => {
-            if (!confirm) {
-                APP_STATE.showResetConfirm = true;
-                render();
+        const normalizeAnswer = (answer) => {
+            if (!answer) return '';
+            // Basic normalization: uppercase, trim, remove all non-alphanumeric, spaces, or basic symbols like '.', '-', '/', ','
+            return answer.toString().toUpperCase().trim().replace(/[^\w\s\.\-,\/]/g, '').replace(/\s+/g, ' '); 
+        };
+
+
+        // --- TIMER FUNCTIONS ---
+
+        const updateTimerDisplay = () => {
+            const timerElement = document.getElementById('timer-value');
+            const displayElement = document.getElementById('timer-display');
+            const penaltyElement = document.getElementById('penalty-display');
+
+            const totalElapsed = calculateElapsedSeconds();
+
+            if (!APP_STATE.startTime) {
+                displayElement.classList.add('hidden');
                 return;
             }
 
-            // Remove the active mission record from the live tracker collection
-            if (APP_STATE.teamName && db) {
-                deleteDoc(doc(db, LIVE_PROGRESS_COLLECTION, APP_STATE.teamName))
-                    .catch(e => console.error("Could not delete live progress on reset:", e));
+            displayElement.classList.remove('hidden');
+            timerElement.textContent = formatTime(totalElapsed);
+
+            if (APP_STATE.penaltySeconds > 0) {
+                penaltyElement.textContent = `(+${Math.round(APP_STATE.penaltySeconds / 60)} min penalty${APP_STATE.endTime ? ' applied' : ''})`;
+            } else {
+                penaltyElement.textContent = '';
             }
-
-            // Clear all local state variables
-            APP_STATE.answers = {};
-            APP_STATE.attempts = {};
-            APP_STATE.penaltySeconds = 0;
-            APP_STATE.startTime = null;
-            APP_STATE.endTime = null;
-            APP_STATE.currentTrail = null;
-            APP_STATE.teamName = '';
-            APP_STATE.isSubmitted = false;
-            APP_STATE.view = 'home';
-            APP_STATE.showResetConfirm = false;
-
-            // Clear specific localStorage keys
-            localStorage.clear(); // simpler for a full reset
-
-            pauseTimer();
-            showMessage("Mission progress has been wiped. Good luck!", 2500);
-            render();
+            
+            if (APP_STATE.endTime) {
+                pauseTimer();
+            }
         };
+
+        const startTimer = () => {
+            if (APP_STATE.endTime || timerInterval) return;
+
+            if (!APP_STATE.startTime) {
+                APP_STATE.startTime = Date.now();
+            }
+            
+            timerInterval = setInterval(updateTimerDisplay, 1000);
+            updateTimerDisplay();
+        };
+
+        const pauseTimer = () => {
+            clearInterval(timerInterval);
+            timerInterval = null;
+        }
+
+
+        // --- MESSAGE & NOTIFICATION ---
+
+        const showMessage = (message, duration = 2000) => {
+            const box = document.getElementById('message-box');
+            const content = document.getElementById('message-content');
+            
+            box.classList.remove('message-show'); 
+            clearTimeout(box._messageTimeout);
+
+            content.textContent = message;
+            box.classList.add('message-show');
+
+            box._messageTimeout = setTimeout(() => {
+                box.classList.remove('message-show');
+            }, duration);
+        };
+
+
+        // --- USER ACTION HANDLERS ---
 
         const handleTeamSelect = (teamName) => {
             if (APP_STATE.teamName && APP_STATE.teamName !== teamName) {
-                // IMPORTANT: New team selected, force a complete reset to prevent carrying over time/answers
+                // If team is switched, reset the game state
                 resetGame(true); 
                 showMessage(`Switched to Team ${teamName}. Progress wiped for a fresh start!`, 3000);
             }
             
             APP_STATE.teamName = teamName;
             APP_STATE.currentTrail = TEAM_ROUTES[teamName] || null; 
-            saveState(); 
         };
 
         const startMission = () => {
@@ -400,75 +276,154 @@
             }
             APP_STATE.view = 'trail';
             startTimer();
-            saveState(); // Will call updateLiveProgress()
         };
-
-        // --- FIREBASE LIVE PROGRESS LOGIC (Unchanged) ---
-        const updateLiveProgress = () => {
-            if (!db || !APP_STATE.teamName || !APP_STATE.currentTrail || !APP_STATE.startTime) return;
-
-            const solvedCount = Object.keys(TRAIL_CLUES).filter(num => getClueDisplayState(num) === 'solved').length;
-            const elapsedSeconds = calculateElapsedSeconds();
-            
-            // This data is written to a document named after the team (e.g., 'Eagles')
-            const teamDocRef = doc(db, LIVE_PROGRESS_COLLECTION, APP_STATE.teamName);
-            
-            setDoc(teamDocRef, {
-                teamName: APP_STATE.teamName,
-                currentTrail: APP_STATE.currentTrail,
-                startTime: APP_STATE.startTime,
-                elapsedSeconds: elapsedSeconds, // Calculated time including penalty
-                cluesSolvedCount: solvedCount,
-                penaltySeconds: APP_STATE.penaltySeconds,
-                isFinished: !!APP_STATE.endTime, // True if endTime is set
-                lastUpdated: serverTimestamp(),
-            }, { merge: true }).catch(e => {
-                console.error("Error updating live progress:", e);
-            });
-        };
-
-        // --- FIREBASE SUBMISSION LOGIC (Unchanged) ---
-
-        const submitFinalTime = async () => {
-            if (!APP_STATE.teamName || APP_STATE.isSubmitted) return;
-            if (!db || !userId || !APP_STATE.startTime || !APP_STATE.endTime) {
-                showMessage("Submission error: Data incomplete or database not ready.", 4000);
+        
+        const resetGame = (confirm = false) => {
+            if (!confirm) {
+                APP_STATE.showResetConfirm = true;
                 return;
             }
 
-            const durationSeconds = calculateElapsedSeconds();
+            Object.assign(APP_STATE, {
+                answers: {}, attempts: {}, penaltySeconds: 0, startTime: null, 
+                endTime: null, currentTrail: null, teamName: '', 
+                isSubmitted: false, view: 'home', showResetConfirm: false,
+            });
 
-            try {
-                // 1. Add result to the official leaderboard
-                await addDoc(collection(db, LEADERBOARD_COLLECTION), {
-                    teamName: APP_STATE.teamName,
-                    currentTrail: APP_STATE.currentTrail, 
-                    durationSeconds: durationSeconds,
-                    penaltySeconds: APP_STATE.penaltySeconds, 
-                    startTime: APP_STATE.startTime,
-                    endTime: APP_STATE.endTime,
-                    userId: userId, 
-                    createdAt: serverTimestamp(),
-                });
+            localStorage.clear(); 
+            pauseTimer();
+            // Re-load initial state to ensure the proxy updates properly after clearing
+            Object.assign(APP_STATE, loadInitialState());
+            showMessage("Mission progress has been wiped. Good luck!", 2500);
+        };
 
-                // 2. Remove team from the Live Progress Tracker
-                await deleteDoc(doc(db, LIVE_PROGRESS_COLLECTION, APP_STATE.teamName));
+        const checkClueAnswer = (clueNumber, userInput) => {
+            const correctValue = TRAIL_CLUES[clueNumber].answer;
+            const normalizedInput = normalizeAnswer(userInput);
+            const normalizedCorrect = normalizeAnswer(correctValue);
 
+            const isBypass = normalizedInput === BYPASS_KEY;
+            let isCorrect = isBypass || (normalizedInput === normalizedCorrect); 
 
-                APP_STATE.isSubmitted = true;
-                saveState();
-                showMessage(`Time submitted for ${APP_STATE.teamName}! Check the leaderboard.`, 4000);
-                APP_STATE.view = 'leaderboard';
-                render();
+            // Special handling for flexible answers (e.g., Clue 7 needs two parts)
+            if (clueNumber === 7) {
+                if (normalizedInput.includes(normalizeAnswer('1317')) && normalizedInput.includes(normalizeAnswer('RADCLIFFE'))) {
+                    isCorrect = true;
+                }
+            }
+            if (clueNumber === 3 && normalizedInput === normalizeAnswer('15TH')) {
+                 isCorrect = true;
+            }
 
-            } catch (e) {
-                console.error("Error submitting document: ", e);
-                showMessage("Submission failed. Check your connection.", 4000);
+            if (isCorrect) {
+                APP_STATE.answers[clueNumber] = correctValue; 
+                APP_STATE.attempts[clueNumber] = 0; 
+                showMessage(isBypass ? `🕵️ Master Key accepted for Clue ${clueNumber}!` : `✅ Clue ${clueNumber} solved!`, 1500);
+            } else {
+                const currentAttempts = (APP_STATE.attempts[clueNumber] || 0) + 1;
+                APP_STATE.attempts[clueNumber] = currentAttempts;
+                
+                if (currentAttempts === 3) {
+                     showMessage(`🤔 Wrong answer! Here's an additional clue for Clue ${clueNumber}.`, 3000);
+                } else if (currentAttempts === 5) {
+                     showMessage(`⚠️ 5 wrong attempts! You can now skip with a 5-minute penalty.`, 4000);
+                } else {
+                    showMessage(`❌ That doesn't seem right. Keep searching!`);
+                }
+            }
+        };
+        
+        const skipClue = (clueNumber) => {
+            const penalty = 300; // 5 minutes
+            APP_STATE.answers[clueNumber] = TRAIL_CLUES[clueNumber].answer;
+            APP_STATE.attempts[clueNumber] = 0; 
+            APP_STATE.penaltySeconds += penalty;
+            
+            showMessage(`⏩ Clue ${clueNumber} skipped! ${penalty / 60} minute penalty added to final time.`, 3000);
+        };
+
+        const checkFinalAnswer = (userInput) => {
+            if (!allCluesSolved()) {
+                showMessage("Solve all 8 clues before attempting the final phrase!");
+                return;
+            }
+            
+            const isBypass = normalizeAnswer(userInput) === BYPASS_KEY;
+
+            if (normalizeAnswer(userInput) === normalizeAnswer(TRAIL_FINAL) || isBypass) {
+                APP_STATE.answers['final'] = TRAIL_FINAL;
+                APP_STATE.endTime = Date.now();
+                pauseTimer();
+                showMessage(`🎉 Final Phrase Cracked! Time recorded locally.`, 2500);
+            } else {
+                showMessage(`❌ Incorrect phrase. Review your clues!`);
             }
         };
 
+        const submitFinalTime = () => {
+            // Submission button is purely cosmetic and sets the local state to submitted
+            APP_STATE.isSubmitted = true;
+            APP_STATE.view = 'leaderboard';
+            showMessage(`Time recorded: ${formatTime(calculateElapsedSeconds())}. Submission is disabled in this static version.`, 4000);
+        };
 
-        // --- RENDERING VIEWS (Unchanged) ---
+
+        // --- COMPONENT RENDERING FUNCTIONS ---
+
+        const ClueComponent = (clueNum, index) => {
+            const isSolved = getClueDisplayState(clueNum) === 'solved';
+            const clueData = TRAIL_CLUES[clueNum];
+            const attemptCount = APP_STATE.attempts[clueNum] || 0;
+            const id = `clue-input-${clueNum}`;
+
+            const html = `
+                <div class="p-3 rounded-xl border border-gray-200 ${isSolved ? 'bg-green-50 clue-solved' : 'bg-gray-50'}">
+                    <div class="flex items-center mb-2">
+                        <span class="text-lg font-bold w-6 h-6 flex items-center justify-center rounded-full mr-3 ${isSolved ? 'bg-green-500 text-white' : 'bg-indigo-500 text-white'}">${index + 1}</span>
+                        <h3 class="font-semibold text-gray-800">${clueData.name}</h3>
+                    </div>
+                    <p class="text-sm text-gray-600 mb-3 ml-9">${clueData.description}</p>
+                    
+                    <div class="ml-9 flex items-center space-x-2">
+                        <input 
+                            type="text" 
+                            id="${id}" 
+                            placeholder="${isSolved ? 'Solved!' : 'Enter your answer'}" 
+                            value="${APP_STATE.answers[clueNum] || ''}"
+                            ${isSolved ? 'disabled' : ''}
+                            class="w-full p-2 border rounded-lg text-gray-700 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 ${isSolved ? 'input-correct' : 'border-gray-300'}"
+                        >
+                        ${!isSolved ? `
+                            <button data-clue="${clueNum}" class="check-clue-btn check-btn bg-indigo-600 text-white p-2 rounded-lg font-bold text-sm hover:bg-indigo-700 active:bg-indigo-800 flex-shrink-0">
+                                Check
+                            </button>
+                        ` : `
+                            <span class="text-green-600 font-bold text-sm flex-shrink-0">
+                                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                            </span>
+                        `}
+                    </div>
+
+                    ${!isSolved && attemptCount >= 3 ? `
+                        <div class="ml-9 mt-2 p-2 bg-indigo-50 border-l-4 border-indigo-400 text-sm text-indigo-800 rounded">
+                            <p class="font-bold mb-1">HINT (Attempt ${attemptCount}):</p>
+                            <p>${clueData.hint}</p>
+                        </div>
+                    ` : ''}
+
+                    ${!isSolved && attemptCount >= 5 ? `
+                        <div class="ml-9 mt-3 pt-3 border-t border-red-200 text-right">
+                            <button data-clue="${clueNum}" class="skip-clue-btn bg-red-600 text-white font-bold py-1 px-3 rounded-lg hover:bg-red-700 text-xs shadow-md">
+                                Skip Clue (+5 Min Penalty)
+                            </button>
+                        </div>
+                    ` : ''}
+                </div>
+            `;
+            return html;
+        };
+        
+        // --- VIEW RENDERING FUNCTIONS ---
 
         const renderHomeScreen = () => {
             const solvedCount = Object.keys(TRAIL_CLUES).filter(num => getClueDisplayState(num) === 'solved').length;
@@ -476,19 +431,14 @@
             const startLocation = APP_STATE.teamName ? START_LOCATIONS[currentRoute] : 'Select a team to see start location.';
             const canStart = !!APP_STATE.teamName;
             
-            let html = `
+            const html = `
                 <div class="text-center mb-6">
                     <h2 class="text-2xl font-bold text-gray-800 mt-2">Start Your Mission</h2>
                 </div>
 
-                <!-- Team Name Dropdown -->
                 <div class="mb-6 p-4 border border-gray-300 rounded-xl bg-gray-50">
                     <label for="team-name-select" class="block text-sm font-medium text-gray-700 mb-1">Select Your Team Name:</label>
-                    <select 
-                        id="team-name-select" 
-                        onchange="handleTeamSelect(this.value)"
-                        class="w-full p-3 border rounded-lg text-gray-700 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 bg-white"
-                    >
+                    <select id="team-name-select" class="w-full p-3 border rounded-lg text-gray-700 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 bg-white">
                         <option value="" disabled ${!APP_STATE.teamName ? 'selected' : ''}>-- Select Team --</option>
                         ${Object.keys(TEAM_ROUTES).map(team => 
                             `<option value="${team}" ${APP_STATE.teamName === team ? 'selected' : ''}>${team}</option>`
@@ -497,52 +447,47 @@
                     <p class="text-xs text-gray-500 mt-1">Selecting a new team will **reset** any previous progress on this device.</p>
                 </div>
                 
-                <!-- Progress & Options -->
                 <div class="p-3 mb-6 bg-indigo-100 rounded-xl border border-indigo-300">
                     <div class="flex justify-between items-center mb-3">
                         <p class="text-indigo-700 font-bold">Progress: ${solvedCount} / ${Object.keys(TRAIL_CLUES).length} Clues Solved</p>
                     </div>
 
                     <div class="flex justify-between items-center border-t pt-3 space-x-2">
-                        <button onclick="window.APP_STATE.view='leaderboard'; window.render();" class="text-sm text-indigo-600 hover:text-indigo-800 font-bold underline">
-                            Final Leaderboard
+                        <button data-view="leaderboard" class="view-change-btn text-sm text-indigo-600 hover:text-indigo-800 font-bold underline">
+                            Final Leaderboard (Static)
                         </button>
-                        <button onclick="window.APP_STATE.view='tracker'; window.render();" class="text-sm text-indigo-600 hover:text-indigo-800 font-bold underline">
-                            View Live Tracker
+                        <button data-view="tracker" class="view-change-btn text-sm text-indigo-600 hover:text-indigo-800 font-bold underline">
+                            View Live Tracker (Static)
                         </button>
-                        <button onclick="window.resetGame(false)" class="text-xs text-red-600 hover:text-red-800 font-semibold underline">
+                        <button id="reset-progress-btn" class="text-xs text-red-600 hover:text-red-800 font-semibold underline">
                             Reset Progress
                         </button>
                     </div>
                     
-                    ${solvedCount === Object.keys(TRAIL_CLUES).length ? `<div class="mt-3"><button onclick="window.APP_STATE.view='final'; window.render();" class="w-full text-sm text-yellow-600 hover:text-yellow-700 font-semibold underline p-2 bg-yellow-50 rounded-lg border border-yellow-300">Go to Final Puzzle</button></div>` : ''}
-
+                    ${solvedCount === Object.keys(TRAIL_CLUES).length ? `<div class="mt-3"><button data-view="final" class="view-change-btn w-full text-sm text-yellow-600 hover:text-yellow-700 font-semibold underline p-2 bg-yellow-50 rounded-lg border border-yellow-300">Go to Final Puzzle</button></div>` : ''}
                 </div>
 
-                <!-- Reset Confirmation Panel (Custom UI) -->
                 ${APP_STATE.showResetConfirm ? `
                     <div class="mb-6 p-4 bg-red-100 border-2 border-red-400 rounded-xl">
                         <p class="font-bold text-red-800 mb-2">Are you sure you want to reset?</p>
-                        <p class="text-sm text-red-700 mb-3">This will permanently delete your local answers and timer, and remove your team from the live tracker.</p>
+                        <p class="text-sm text-red-700 mb-3">This will permanently delete your local answers and timer.</p>
                         <div class="flex justify-end space-x-3">
-                            <button onclick="window.APP_STATE.showResetConfirm = false; window.render();" class="text-sm font-semibold text-gray-700 py-1 px-3 rounded-lg hover:bg-red-200">Cancel</button>
-                            <button onclick="window.resetGame(true)" class="text-sm font-bold text-white bg-red-600 py-1 px-3 rounded-lg hover:bg-red-700">Confirm Reset</button>
+                            <button id="cancel-reset-btn" class="text-sm font-semibold text-gray-700 py-1 px-3 rounded-lg hover:bg-red-200">Cancel</button>
+                            <button id="confirm-reset-btn" class="text-sm font-bold text-white bg-red-600 py-1 px-3 rounded-lg hover:bg-red-700">Confirm Reset</button>
                         </div>
                     </div>
                 ` : ''}
 
-                <!-- Mission Start Button -->
                 <div class="mt-8 text-center p-4 bg-white rounded-xl shadow-lg border">
                     <p class="text-lg font-bold text-gray-800 mb-2">Assigned Route: <span class="text-indigo-600">${currentRoute}</span></p>
                     <p class="text-sm text-gray-600 mb-4">Starting Location: ${startLocation}</p>
 
-                    <a href="https://www.google.com/maps/search/Hitchin+Town+Centre" target="_blank" class="text-sm text-blue-600 hover:text-blue-800 font-semibold flex items-center justify-center mb-4">
+                    <a href="https://maps.google.com/" target="_blank" class="text-sm text-blue-600 hover:text-blue-800 font-semibold flex items-center justify-center mb-4">
                         <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.828 0l-4.243-4.243m10.606 0a9 9 0 11-4.95-4.95m4.95 4.95L12 10.9a1.998 1.998 0 012.828 0l4.243 4.243"></path></svg>
                         Open Map in New Tab
                     </a>
 
-                    <button 
-                        onclick="window.startMission()" 
+                    <button id="start-mission-btn" 
                         class="w-full text-white font-bold py-3 px-4 rounded-lg check-btn transition duration-150 ease-in-out ${canStart ? 'bg-green-600 hover:bg-green-700' : 'bg-gray-400 cursor-not-allowed'}"
                         ${!canStart ? 'disabled' : ''}
                     >
@@ -554,13 +499,12 @@
         };
 
         const renderTrailView = () => {
-            startTimer(); 
             const trailId = APP_STATE.currentTrail;
             const clues = TRAILS_ORDER[trailId];
             const startLocation = START_LOCATIONS[trailId];
 
             let html = `
-                <button onclick="window.APP_STATE.view='home'; pauseTimer(); window.render();" class="mb-4 text-indigo-600 hover:text-indigo-800 font-semibold flex items-center">
+                <button data-view="home" class="view-change-btn mb-4 text-indigo-600 hover:text-indigo-800 font-semibold flex items-center">
                     <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path></svg>
                     Back to Home
                 </button>
@@ -571,56 +515,7 @@
             `;
 
             clues.forEach((clueNum, index) => {
-                const isSolved = getClueDisplayState(clueNum) === 'solved';
-                const clueData = TRAIL_CLUES[clueNum];
-                const attemptCount = APP_STATE.attempts[clueNum] || 0;
-
-                html += `
-                    <div class="p-3 rounded-xl border border-gray-200 ${isSolved ? 'bg-green-50 clue-solved' : 'bg-gray-50'}">
-                        <div class="flex items-center mb-2">
-                            <span class="text-lg font-bold w-6 h-6 flex items-center justify-center rounded-full mr-3 ${isSolved ? 'bg-green-500 text-white' : 'bg-indigo-500 text-white'}">${index + 1}</span>
-                            <h3 class="font-semibold text-gray-800">${clueData.name}</h3>
-                        </div>
-                        <p class="text-sm text-gray-600 mb-3 ml-9">${clueData.description}</p>
-                        
-                        <div class="ml-9 flex items-center space-x-2">
-                            <input 
-                                type="text" 
-                                id="clue-input-${clueNum}" 
-                                placeholder="${isSolved ? 'Solved!' : 'Enter your answer'}" 
-                                value="${APP_STATE.answers[clueNum] || ''}"
-                                ${isSolved ? 'disabled' : ''}
-                                class="w-full p-2 border rounded-lg text-gray-700 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 ${isSolved ? 'input-correct' : 'border-gray-300'}"
-                            >
-                            ${!isSolved ? `
-                                <button onclick="window.checkClueAnswer(${clueNum})" class="check-btn bg-indigo-600 text-white p-2 rounded-lg font-bold text-sm hover:bg-indigo-700 active:bg-indigo-800 flex-shrink-0">
-                                    Check
-                                </button>
-                            ` : `
-                                <span class="text-green-600 font-bold text-sm flex-shrink-0">
-                                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-                                </span>
-                            `}
-                        </div>
-
-                        <!-- HINT (Revealed after 3 wrong attempts) -->
-                        ${!isSolved && attemptCount >= 3 ? `
-                            <div class="ml-9 mt-2 p-2 bg-indigo-50 border-l-4 border-indigo-400 text-sm text-indigo-800 rounded">
-                                <p class="font-bold mb-1">HINT (Attempt ${attemptCount}):</p>
-                                <p>${clueData.hint}</p>
-                            </div>
-                        ` : ''}
-
-                        <!-- SKIP OPTION (Revealed after 5 wrong attempts) -->
-                        ${!isSolved && attemptCount >= 5 ? `
-                            <div class="ml-9 mt-3 pt-3 border-t border-red-200 text-right">
-                                <button onclick="window.skipClue(${clueNum})" class="bg-red-600 text-white font-bold py-1 px-3 rounded-lg hover:bg-red-700 text-xs shadow-md">
-                                    Skip Clue (+5 Min Penalty)
-                                </button>
-                            </div>
-                        ` : ''}
-                    </div>
-                `;
+                html += ClueComponent(clueNum, index);
             });
 
             html += `</div>`;
@@ -630,7 +525,7 @@
                     <div class="mt-8 text-center p-4 bg-yellow-100 rounded-xl border-2 border-yellow-400">
                         <p class="text-lg font-bold text-yellow-800">All Clues Solved!</p>
                         <p class="text-yellow-700 mb-3">Time to crack the final phrase and submit your mission.</p>
-                        <button onclick="window.APP_STATE.view='final'; window.render();" class="bg-yellow-600 text-white font-bold py-2 px-4 rounded-lg hover:bg-yellow-700">
+                        <button data-view="final" class="view-change-btn bg-yellow-600 text-white font-bold py-2 px-4 rounded-lg hover:bg-yellow-700">
                             Go to Final Puzzle
                         </button>
                     </div>
@@ -646,30 +541,35 @@
             const penaltyMin = Math.round(APP_STATE.penaltySeconds / 60);
             
             let html = `
-                <button onclick="window.APP_STATE.view='home'; pauseTimer(); window.render();" class="mb-4 text-indigo-600 hover:text-indigo-800 font-semibold flex items-center">
+                <button data-view="home" class="view-change-btn mb-4 text-indigo-600 hover:text-indigo-800 font-semibold flex items-center">
                     <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path></svg>
                     Back to Home
                 </button>
                 <h2 class="text-2xl font-bold text-red-700 mb-4 text-center">FINAL PUZZLE</h2>
                 <p class="text-center text-gray-600 mb-6">Team: <strong>${APP_STATE.teamName}</strong> | Elapsed Time: <strong>${finalTime}</strong> ${penaltyMin > 0 ? `<span class="text-red-500 text-sm">(+${penaltyMin} min penalty)</span>` : ''}</p>
-                
-                ${isSolved && !APP_STATE.isSubmitted ? renderSubmissionForm(finalTime, penaltyMin) : ''}
-                ${isSolved && APP_STATE.isSubmitted ? renderFinalSubmitted(finalTime, penaltyMin) : ''}
-                ${!isSolved ? renderFinalChallenge() : ''}
             `;
+            
+            if (isSolved && !APP_STATE.isSubmitted) {
+                html += renderSubmissionForm(finalTime, penaltyMin);
+            } else if (isSolved && APP_STATE.isSubmitted) {
+                html += renderFinalSubmitted(finalTime, penaltyMin);
+            } else {
+                html += renderFinalChallenge();
+            }
+            
             return html;
         };
-
+        
         const renderSubmissionForm = (finalTime, penaltyMin) => {
             return `
                 <div class="text-center p-6 bg-yellow-100 rounded-xl border-4 border-yellow-500">
                     <p class="text-3xl font-extrabold text-yellow-800 mb-2">FINAL PUZZLE CRACKED!</p>
                     <p class="text-xl font-semibold text-gray-800 mb-4">Final Time: <strong class="text-red-600">${finalTime}</strong></p>
                     ${penaltyMin > 0 ? `<p class="text-sm text-red-500 font-bold mb-3">Includes a ${penaltyMin} minute time penalty.</p>` : ''}
-                    <p class="text-sm text-gray-700 mb-4">Submit your time to the leaderboard to complete the mission.</p>
+                    <p class="text-sm text-red-700 mb-4 font-bold">WARNING: Submission is DISABLED in this static version. Your time is recorded locally only.</p>
                     
-                    <button onclick="window.submitFinalTime()" class="w-full bg-green-600 text-white font-bold py-3 px-4 rounded-lg hover:bg-green-700 active:bg-green-800 check-btn">
-                        SUBMIT OFFICIAL TIME
+                    <button id="submit-time-btn" class="w-full bg-red-600 text-white font-bold py-3 px-4 rounded-lg hover:bg-red-700 active:bg-red-800 check-btn">
+                        RECORD LOCAL TIME (Submission Disabled)
                     </button>
                 </div>
             `;
@@ -679,11 +579,11 @@
             return `
                 <div class="text-center p-6 bg-green-100 rounded-xl border-4 border-green-500">
                     <p class="text-3xl font-extrabold text-green-700 mb-2">MISSION COMPLETE!</p>
-                    <p class="text-xl font-semibold text-gray-800 mb-4">Time Recorded: <strong class="text-green-600">${finalTime}</strong></p>
+                    <p class="text-xl font-semibold text-gray-800 mb-4">Time Recorded Locally: <strong class="text-green-600">${finalTime}</strong></p>
                     ${penaltyMin > 0 ? `<p class="text-sm text-red-500 font-bold mb-3">Includes a ${penaltyMin} minute time penalty.</p>` : ''}
                     <p class="text-3xl italic font-serif text-green-900 mt-2">"${TRAIL_FINAL}"</p>
-                    <button onclick="window.APP_STATE.view='leaderboard'; window.render();" class="mt-4 bg-indigo-600 text-white font-bold py-2 px-4 rounded-lg hover:bg-indigo-700">
-                        View Leaderboard
+                    <button data-view="leaderboard" class="view-change-btn mt-4 bg-indigo-600 text-white font-bold py-2 px-4 rounded-lg hover:bg-indigo-700">
+                        View Static Leaderboard
                     </button>
                 </div>
             `;
@@ -697,13 +597,10 @@
                         "THE <span class="text-indigo-600">__________</span> BELONGS TO THOSE WHO <span class="text-indigo-600">__________</span> IT"
                     </div>
 
-                    <input 
-                        type="text" 
-                        id="final-input" 
-                        placeholder="Enter the complete final phrase" 
+                    <input type="text" id="final-input" placeholder="Enter the complete final phrase" 
                         class="w-full p-3 mb-4 border border-gray-300 rounded-lg text-lg text-gray-700 focus:ring-2 focus:ring-red-500 focus:border-red-500"
                     >
-                    <button onclick="window.checkFinalAnswer()" class="w-full bg-red-600 text-white font-bold py-3 px-4 rounded-lg hover:bg-red-700 active:bg-red-800 check-btn">
+                    <button id="check-final-btn" class="w-full bg-red-600 text-white font-bold py-3 px-4 rounded-lg hover:bg-red-700 active:bg-red-800 check-btn">
                         CRACK THE LEDGER
                     </button>
                 </div>
@@ -711,242 +608,191 @@
         }
         
         const renderLeaderboardView = () => {
-            pauseTimer();
-
+            const leaderData = STATIC_LEADERBOARD_DATA; // Use static data
             let html = `
-                <button onclick="window.APP_STATE.view='home'; window.render();" class="mb-4 text-indigo-600 hover:text-indigo-800 font-semibold flex items-center">
+                <button data-view="home" class="view-change-btn mb-4 text-indigo-600 hover:text-indigo-800 font-semibold flex items-center">
                     <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path></svg>
                     Back to Home
                 </button>
-                <h2 class="text-2xl font-bold text-indigo-700 mb-4 text-center">Final Mission Leaderboard</h2>
+                <h2 class="text-2xl font-bold text-indigo-700 mb-4 text-center">Static Mission Leaderboard</h2>
+                <p class="text-sm text-red-500 text-center mb-4 font-bold">This is static placeholder data and is NOT updated with your time.</p>
                 
-                ${APP_STATE.leaderboardData.length === 0 
-                    ? `<p class="text-center text-gray-500 p-8 bg-gray-100 rounded-xl">No teams have finished yet. Be the first!</p>` 
-                    : `
-                        <div class="overflow-x-auto rounded-xl shadow-md">
-                            <table class="min-w-full divide-y divide-gray-200">
-                                <thead class="bg-indigo-600 text-white">
-                                    <tr>
-                                        <th class="py-3 px-2 text-center text-xs font-medium uppercase leaderboard-rank">Rank</th>
-                                        <th class="py-3 px-4 text-left text-xs font-medium uppercase">Team (Trail)</th>
-                                        <th class="py-3 px-4 text-right text-xs font-medium uppercase">Time</th>
+                <div class="overflow-x-auto rounded-xl shadow-md">
+                    <table class="min-w-full divide-y divide-gray-200">
+                        <thead class="bg-indigo-600 text-white">
+                            <tr>
+                                <th class="py-3 px-2 text-center text-xs font-medium uppercase leaderboard-rank">Rank</th>
+                                <th class="py-3 px-4 text-left text-xs font-medium uppercase">Team (Trail)</th>
+                                <th class="py-3 px-4 text-right text-xs font-medium uppercase">Time</th>
+                            </tr>
+                        </thead>
+                        <tbody class="bg-white divide-y divide-gray-200">
+                            ${leaderData.map((team, index) => {
+                                const rank = index + 1;
+                                // Highlight the currently selected team if it matches
+                                const isMyTeam = APP_STATE.teamName && team.teamName.startsWith(APP_STATE.teamName); 
+                                const penalty = team.penaltySeconds > 0 ? ` (+${Math.round(team.penaltySeconds / 60)}m P)` : '';
+                                return `
+                                    <tr class="${isMyTeam ? 'bg-yellow-100 font-bold' : 'hover:bg-gray-50'}">
+                                        <td class="py-3 px-2 whitespace-nowrap text-sm text-center leaderboard-rank ${rank <= 3 ? 'text-xl text-yellow-600' : 'text-gray-500'}">
+                                            ${rank === 1 ? '🥇' : rank === 2 ? '🥈' : rank === 3 ? '🥉' : rank}
+                                        </td>
+                                        <td class="py-3 px-4 whitespace-nowrap text-sm text-gray-900">
+                                            ${team.teamName} ${isMyTeam ? ' (You)' : ''}
+                                        </td>
+                                        <td class="py-3 px-4 whitespace-nowrap text-sm text-right text-gray-700">
+                                            ${formatTime(team.durationSeconds)}${penalty}
+                                        </td>
                                     </tr>
-                                </thead>
-                                <tbody class="bg-white divide-y divide-gray-200">
-                                    ${APP_STATE.leaderboardData.map((team, index) => {
-                                        const rank = index + 1;
-                                        const isMyTeam = team.userId === userId && team.teamName === APP_STATE.teamName;
-                                        const penalty = team.penaltySeconds > 0 ? ` (+${Math.round(team.penaltySeconds / 60)}m P)` : '';
-                                        return `
-                                            <tr class="${isMyTeam ? 'bg-yellow-100 font-bold' : 'hover:bg-gray-50'}">
-                                                <td class="py-3 px-2 whitespace-nowrap text-sm text-center leaderboard-rank ${rank <= 3 ? 'text-xl text-yellow-600' : 'text-gray-500'}">
-                                                    ${rank === 1 ? '🥇' : rank === 2 ? '🥈' : rank === 3 ? '🥉' : rank}
-                                                </td>
-                                                <td class="py-3 px-4 whitespace-nowrap text-sm text-gray-900">
-                                                    ${team.teamName} (Trail ${team.currentTrail}) ${isMyTeam ? ' (You)' : ''}
-                                                </td>
-                                                <td class="py-3 px-4 whitespace-nowrap text-sm text-right text-gray-700">
-                                                    ${formatTime(team.durationSeconds)}${penalty}
-                                                </td>
-                                            </tr>
-                                        `;
-                                    }).join('')}
-                                </tbody>
-                            </table>
-                        </div>
-                    `}
+                                `;
+                            }).join('')}
+                        </tbody>
+                    </table>
+                </div>
             `;
-
             return html;
         };
 
         const renderLiveTrackerView = () => {
-             pauseTimer();
+             const progressData = STATIC_PROGRESS_DATA; // Use static data
+             const totalClues = Object.keys(TRAIL_CLUES).length;
 
              let html = `
-                <button onclick="window.APP_STATE.view='home'; window.render();" class="mb-4 text-indigo-600 hover:text-indigo-800 font-semibold flex items-center">
+                <button data-view="home" class="view-change-btn mb-4 text-indigo-600 hover:text-indigo-800 font-semibold flex items-center">
                     <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path></svg>
                     Back to Home
                 </button>
-                <h2 class="text-2xl font-bold text-indigo-700 mb-4 text-center">Live Progress Tracker</h2>
-                <p class="text-sm text-gray-600 mb-6 text-center">Monitoring all active missions in real-time.</p>
+                <h2 class="text-2xl font-bold text-indigo-700 mb-4 text-center">Static Progress Tracker</h2>
+                <p class="text-sm text-red-500 text-center mb-6 font-bold">This is static placeholder data and is NOT updated with your team's progress.</p>
                 
-                ${APP_STATE.liveProgressData.length === 0 
-                    ? `<p class="text-center text-gray-500 p-8 bg-gray-100 rounded-xl">No teams are currently running a mission.</p>` 
-                    : `
-                        <div class="overflow-x-auto rounded-xl shadow-md border">
-                            <table class="min-w-full divide-y divide-gray-200">
-                                <thead class="bg-indigo-500 text-white">
-                                    <tr>
-                                        <th class="tracker-cell text-left font-medium uppercase">Team (Trail)</th>
-                                        <th class="tracker-cell text-center font-medium uppercase">Solved</th>
-                                        <th class="tracker-cell text-right font-medium uppercase">Time & Penalty</th>
+                <div class="overflow-x-auto rounded-xl shadow-md border">
+                    <table class="min-w-full divide-y divide-gray-200">
+                        <thead class="bg-indigo-500 text-white">
+                            <tr>
+                                <th class="tracker-cell text-left font-medium uppercase">Team (Trail)</th>
+                                <th class="tracker-cell text-center font-medium uppercase">Solved</th>
+                                <th class="tracker-cell text-right font-medium uppercase">Time & Penalty</th>
+                            </tr>
+                        </thead>
+                        <tbody class="bg-white divide-y divide-gray-100">
+                            ${progressData.map(team => {
+                                const isMyTeam = APP_STATE.teamName === team.teamName;
+                                const solvedText = team.cluesSolvedCount || 0;
+                                const penaltyText = team.penaltySeconds > 0 ? `(+${Math.round(team.penaltySeconds / 60)}m P)` : '';
+                                const timeDisplay = formatTime(team.elapsedSeconds);
+
+                                return `
+                                    <tr class="${isMyTeam ? 'bg-yellow-50 font-semibold' : 'hover:bg-gray-50'}">
+                                        <td class="tracker-cell text-gray-900 font-bold">${team.teamName} <span class="text-indigo-600 font-normal">(T${team.currentTrail})</span></td>
+                                        <td class="tracker-cell text-center text-gray-700">${solvedText} / ${totalClues}</td>
+                                        <td class="tracker-cell text-right text-gray-700">
+                                            <span class="block">${timeDisplay}</span>
+                                            <span class="text-xs text-red-500">${penaltyText}</span>
+                                        </td>
                                     </tr>
-                                </thead>
-                                <tbody class="bg-white divide-y divide-gray-100">
-                                    ${APP_STATE.liveProgressData.map(team => {
-                                        const isMyTeam = team.userId === userId && team.teamName === APP_STATE.teamName;
-                                        const solvedText = team.cluesSolvedCount || 0;
-                                        const penaltyText = team.penaltySeconds > 0 ? `(+${Math.round(team.penaltySeconds / 60)}m P)` : '';
-                                        const timeDisplay = formatTime(team.elapsedSeconds);
-                                        const totalClues = Object.keys(TRAIL_CLUES).length;
-
-                                        return `
-                                            <tr class="${isMyTeam ? 'bg-yellow-50 font-semibold' : 'hover:bg-gray-50'}">
-                                                <td class="tracker-cell text-gray-900 font-bold">${team.teamName} <span class="text-indigo-600 font-normal">(T${team.currentTrail})</span></td>
-                                                <td class="tracker-cell text-center text-gray-700">${solvedText} / ${totalClues}</td>
-                                                <td class="tracker-cell text-right text-gray-700">
-                                                    <span class="block">${timeDisplay}</span>
-                                                    <span class="text-xs text-red-500">${penaltyText}</span>
-                                                </td>
-                                            </tr>
-                                        `;
-                                    }).join('')}
-                                </tbody>
-                            </table>
-                        </div>
-                    `}
+                                `;
+                            }).join('')}
+                        </tbody>
+                    </table>
+                </div>
             `;
-
             return html;
         };
 
 
-        // --- LOGIC FUNCTIONS (Unchanged) ---
-
-        const normalizeAnswer = (answer) => {
-            if (!answer) return '';
-            // Remove all non-alphanumeric/whitespace/common characters for flexible comparison
-            return answer.toString().toUpperCase().trim().replace(/[^\w\s\.\-,\/]/g, '').replace(/\s+/g, ' '); 
-        };
-
-        const checkClueAnswer = (clueNumber) => {
-            const inputElement = document.getElementById(`clue-input-${clueNumber}`);
-            const userInput = inputElement.value;
-            const correctValue = TRAIL_CLUES[clueNumber].answer;
-            
-            const normalizedInput = normalizeAnswer(userInput);
-            const normalizedCorrect = normalizeAnswer(correctValue);
-
-            const isBypass = normalizedInput === BYPASS_KEY;
-            let isCorrect = isBypass || (normalizedInput === normalizedCorrect); 
-
-            // Special handling for clue 7 and 3
-            if (clueNumber === 7) {
-                if (normalizedInput.includes(normalizeAnswer('1317')) && normalizedInput.includes(normalizeAnswer('RADCLIFFE'))) {
-                    isCorrect = true;
-                }
-            }
-            if (clueNumber === 3 && normalizedInput === normalizeAnswer('15TH')) {
-                 isCorrect = true;
-            }
-
-            if (isCorrect) {
-                APP_STATE.answers[clueNumber] = correctValue; 
-                APP_STATE.attempts[clueNumber] = 0; // Reset attempts on success
-                saveState(); // Calls updateLiveProgress()
-                showMessage(isBypass ? `🕵️ Master Key accepted for Clue ${clueNumber}!` : `✅ Clue ${clueNumber} solved!`, 1500);
-
-                // Re-render the trail view to update the solved state
-                document.getElementById('main-view').innerHTML = renderTrailView();
-                
-            } else {
-                // Incorrect attempt logic
-                const currentAttempts = (APP_STATE.attempts[clueNumber] || 0) + 1;
-                APP_STATE.attempts[clueNumber] = currentAttempts;
-                saveState(); // Save the new attempt count
-                
-                if (currentAttempts === 3) {
-                     showMessage(`🤔 Wrong answer! Here's an additional clue for Clue ${clueNumber}.`, 3000);
-                } else if (currentAttempts === 5) {
-                     showMessage(`⚠️ 5 wrong attempts! You can now skip with a 5-minute penalty.`, 4000);
-                } else {
-                    showMessage(`❌ That doesn't seem right. Keep searching!`);
-                }
-                
-                inputElement.classList.add('border-red-500');
-                setTimeout(() => inputElement.classList.remove('border-red-500'), 1000);
-                render(); // Re-render to show hint/skip button
-            }
-        };
-        
-        const skipClue = (clueNumber) => {
-            const penalty = 300; // 5 minutes in seconds
-
-            APP_STATE.answers[clueNumber] = TRAIL_CLUES[clueNumber].answer; // Solve it with penalty
-            APP_STATE.attempts[clueNumber] = 0; // Reset attempts
-            APP_STATE.penaltySeconds += penalty; // Add penalty
-            
-            showMessage(`⏩ Clue ${clueNumber} skipped! ${penalty / 60} minute penalty added to final time.`, 3000);
-            saveState(); // Calls updateLiveProgress()
-        };
-
-        const checkFinalAnswer = () => {
-            const inputElement = document.getElementById('final-input');
-            const userInput = inputElement.value;
-
-            if (!allCluesSolved()) {
-                showMessage("Solve all 8 clues before attempting the final phrase!");
-                return;
-            }
-            
-            const isBypass = normalizeAnswer(userInput) === BYPASS_KEY;
-
-            if (normalizeAnswer(userInput) === normalizeAnswer(TRAIL_FINAL) || isBypass) {
-                APP_STATE.answers['final'] = TRAIL_FINAL;
-                APP_STATE.endTime = Date.now();
-                pauseTimer(); // Stop the running timer
-                saveState(); // Calls updateLiveProgress() with isFinished: true
-                showMessage(`🎉 Final Phrase Cracked! Time recorded.`, 2500);
-                render(); 
-            } else {
-                showMessage(`❌ Incorrect phrase. Review your clues!`);
-                inputElement.classList.add('border-red-500');
-                setTimeout(() => inputElement.classList.remove('border-red-500'), 1000);
-            }
-        };
-        
-        // --- MAIN RENDER FUNCTION (Unchanged) ---
+        // --- MAIN RENDER AND EVENT BINDING ---
 
         const render = () => {
             const mainView = document.getElementById('main-view');
             updateTimerDisplay();
 
-            if (!APP_STATE.isAuthReady) {
-                return;
-            }
-
-            if (APP_STATE.view === 'home') {
-                mainView.innerHTML = renderHomeScreen();
-            } else if (APP_STATE.view === 'trail' && APP_STATE.currentTrail) {
-                mainView.innerHTML = renderTrailView();
-            } else if (APP_STATE.view === 'final') {
-                mainView.innerHTML = renderFinalView();
-            } else if (APP_STATE.view === 'leaderboard') {
-                 mainView.innerHTML = renderLeaderboardView();
-            } else if (APP_STATE.view === 'tracker') { // NEW view
-                 mainView.innerHTML = renderLiveTrackerView();
+            let html = '';
+            let view = APP_STATE.view;
+            
+            if (view === 'home') {
+                html = renderHomeScreen();
+            } else if (view === 'trail' && APP_STATE.currentTrail) {
+                html = renderTrailView();
+            } else if (view === 'final') {
+                html = renderFinalView();
+            } else if (view === 'leaderboard') {
+                 html = renderLeaderboardView();
+            } else if (view === 'tracker') {
+                 html = renderLiveTrackerView();
             } else {
                 APP_STATE.view = 'home';
-                render();
+                return;
+            }
+            
+            mainView.innerHTML = html;
+            
+            bindEventListeners();
+        };
+
+        const bindEventListeners = () => {
+            const mainView = document.getElementById('main-view');
+
+            // Global View Change Buttons
+            mainView.querySelectorAll('.view-change-btn').forEach(button => {
+                button.onclick = () => { APP_STATE.view = button.dataset.view; };
+            });
+
+            // Home Screen Specifics
+            const teamSelect = document.getElementById('team-name-select');
+            if (teamSelect) {
+                teamSelect.onchange = (e) => handleTeamSelect(e.target.value);
+            }
+            const startBtn = document.getElementById('start-mission-btn');
+            if (startBtn) {
+                startBtn.onclick = startMission;
+            }
+            const resetBtn = document.getElementById('reset-progress-btn');
+            if (resetBtn) {
+                resetBtn.onclick = () => resetGame(false);
+            }
+            const confirmResetBtn = document.getElementById('confirm-reset-btn');
+            if (confirmResetBtn) {
+                confirmResetBtn.onclick = () => resetGame(true);
+            }
+            const cancelResetBtn = document.getElementById('cancel-reset-btn');
+            if (cancelResetBtn) {
+                cancelResetBtn.onclick = () => { APP_STATE.showResetConfirm = false; };
+            }
+
+            // Trail View Specifics
+            mainView.querySelectorAll('.check-clue-btn').forEach(button => {
+                button.onclick = (e) => {
+                    const clueNum = parseInt(e.target.dataset.clue);
+                    const inputElement = document.getElementById(`clue-input-${clueNum}`);
+                    checkClueAnswer(clueNum, inputElement.value);
+                };
+            });
+            mainView.querySelectorAll('.skip-clue-btn').forEach(button => {
+                button.onclick = (e) => {
+                    const clueNum = parseInt(e.target.dataset.clue);
+                    skipClue(clueNum);
+                };
+            });
+            
+            // Final View Specifics
+            const finalInput = document.getElementById('final-input');
+            const checkFinalBtn = document.getElementById('check-final-btn');
+            if (checkFinalBtn && finalInput) {
+                checkFinalBtn.onclick = () => checkFinalAnswer(finalInput.value);
+            }
+            const submitTimeBtn = document.getElementById('submit-time-btn');
+            if (submitTimeBtn) {
+                submitTimeBtn.onclick = submitFinalTime;
             }
         };
-        
-        // --- GLOBAL EXPOSURE FOR INLINE HTML CALLS (Unchanged) ---
-        window.handleTeamSelect = handleTeamSelect;
-        window.startMission = startMission;
-        window.resetGame = resetGame;
-        window.checkClueAnswer = checkClueAnswer;
-        window.checkFinalAnswer = checkFinalAnswer;
-        window.submitFinalTime = submitFinalTime;
-        window.skipClue = skipClue; 
-        window.render = render; 
-        window.APP_STATE = APP_STATE; 
 
-        // Initialize the App
-        document.addEventListener('DOMContentLoaded', initFirebase);
+        // --- INITIALIZATION ---
+        document.addEventListener('DOMContentLoaded', render);
+
+        if (APP_STATE.startTime && !APP_STATE.endTime && APP_STATE.view === 'trail') {
+            startTimer();
+        }
     </script>
 
 </body>
 </html>
-
