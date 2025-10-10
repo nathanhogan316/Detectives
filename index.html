@@ -34,6 +34,9 @@
             color: #f97316;
             font-weight: bold;
         }
+        .modal {
+            transition: opacity 0.3s ease-in-out;
+        }
     </style>
 </head>
 <body class="p-4 md:p-8">
@@ -72,6 +75,19 @@
                 </div>
             </div>
         </div>
+        
+        <div id="review-modal" class="modal fixed inset-0 bg-gray-900 bg-opacity-75 hidden flex items-center justify-center p-4 z-50 opacity-0">
+            <div id="review-modal-content" class="bg-white p-4 rounded-lg shadow-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto transform scale-95 transition-transform">
+                <div class="flex justify-between items-center pb-3 border-b border-gray-200 sticky top-0 bg-white z-10">
+                    <h2 class="text-xl font-bold text-gray-800">Review Clue Answers</h2>
+                    <button onclick="window.hideReviewModal()" class="text-gray-500 hover:text-gray-700">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                    </button>
+                </div>
+                <div id="review-clues-container" class="mt-4 space-y-4">
+                    </div>
+            </div>
+        </div>
 
     </div>
 
@@ -99,7 +115,7 @@
         };
 
         const APP_STATE = {
-            view: 'home', // 'home', 'trail', 'final', 'review'
+            view: localStorage.getItem('hitchinTrail') ? 'trail' : 'home', // Start on trail if one is set
             currentTrail: localStorage.getItem('hitchinTrail') || null, 
             startTime: localStorage.getItem('hitchinTrailStartTime') ? parseInt(localStorage.getItem('hitchinTrailStartTime')) : null,
             endTime: localStorage.getItem('hitchinTrailEndTime') ? parseInt(localStorage.getItem('hitchinTrailEndTime')) : null, 
@@ -117,6 +133,12 @@
 
         const initApp = () => {
             console.log("App Initialized (Local Mode).");
+            // Check if all clues are done on load, move to final if so
+            if (APP_STATE.currentTrail && allCluesFinished() && !APP_STATE.endTime) {
+                 APP_STATE.view = 'final';
+            } else if (!APP_STATE.currentTrail) {
+                APP_STATE.view = 'home';
+            }
             render();
         };
         
@@ -134,16 +156,17 @@
             8: { name: "The Lost Translator", description: "Find the house linked to a Bible translator on Tilehouse Street. Take the number of <strong>letters</strong> in their first name and multiply by <strong>2</strong>.", answer: '14', hint: "The translator is George Sale, look for the plaque on the relevant house." },
         };
 
-        // --- NAVIGATION INSTRUCTIONS (New Data) ---
+        // --- NAVIGATION INSTRUCTIONS (Corrected Logic) ---
+        // Instructions guide the team to the NEXT location based on the clue number they just finished.
         const TRAIL_NAVIGATION = {
-            1: "Walk down to the main street, cross over and proceed toward St Mary's Church.",
-            2: "From the church, head toward the Market Place. Look for the main pub sign.",
-            3: "Move to the side entrance of The Sun Inn (near the bell).",
-            4: "Walk to Tilehouse Street and look for the blue historical plaque.",
+            1: "Proceed towards St Mary's Church. The next clue is near the main entrance.",
+            2: "Walk toward the Market Place. The next clue is located near the central pub sign.",
+            3: "Navigate to the side of The Sun Inn (near the large bell).",
+            4: "Head toward Tilehouse Street. The next clue is near a historical blue plaque.",
             5: "Continue along Tilehouse Street until you reach the Priory gate.",
-            6: "Walk back toward the town centre and find the British Schools Museum on your route.",
-            7: "Head back towards the river, looking for the plaque for 'quiet recreation'.",
-            8: "Navigate to the final meeting point, or repeat the trail for better time!"
+            6: "Walk back towards the town centre and locate the British Schools Museum.",
+            7: "Head back to the River Hiz area. The next clue is near the riverside stone plaque.",
+            8: "Navigate to the final meeting point to check your final phrase answer."
         };
 
         const TRAIL_FINAL = "THE PAST BELONGS TO THOSE WHO SEEK IT";
@@ -157,10 +180,10 @@
         };
 
         const START_LOCATIONS = {
-            'A': 'St Mary\'s Church',
-            'B': 'Market Place',
-            'C': 'British Schools Museum',
-            'D': 'Hitchin Priory'
+            'A': 'River Hiz (A Place of Quiet Recreation, Clue 1)',
+            'B': 'Market Place (Rose & Crown, Clue 4)',
+            'C': 'British Schools Museum (Clue 6)',
+            'D': 'Hitchin Priory (Clue 7)'
         };
 
 
@@ -247,7 +270,7 @@
         const showMessage = (message, duration = 2000) => {
             const box = document.getElementById('message-box');
             const content = document.getElementById('message-content');
-            content.textContent = message;
+            content.innerHTML = message;
             box.classList.remove('translate-y-full');
             box.classList.add('translate-y-0');
 
@@ -311,7 +334,7 @@
                 resetGame(true);
                 hideResetConfirmation();
             } else {
-                showMessage("❌ Incorrect password.", 2000);
+                showMessage("❌ **Incorrect password**.", 2000);
             }
         };
 
@@ -338,14 +361,14 @@
             localStorage.clear(); 
 
             pauseTimer();
-            showMessage("Mission progress has been wiped. Good luck!", 2500);
+            showMessage("Mission progress has been **wiped**. Good luck!", 2500);
             render();
         };
 
         const handleTeamSelect = (teamName) => {
             if (APP_STATE.teamName && APP_STATE.teamName !== teamName) {
                 // IMPORTANT: New team selected, advise a reset to prevent carrying over time/answers
-                showMessage(`Switched to Team ${teamName}. Remember to reset if starting a new trail.`, 4000);
+                showMessage(`Switched to Team <strong>${teamName}</strong>. Remember to **reset** if starting a new trail.`, 4000);
             }
             
             APP_STATE.teamName = teamName;
@@ -355,7 +378,7 @@
 
         const startMission = () => {
             if (!APP_STATE.teamName || !APP_STATE.currentTrail) {
-                showMessage('Please select your team first!', 2000);
+                showMessage('Please select your **team** first!', 2000);
                 return;
             }
             APP_STATE.view = 'trail';
@@ -372,9 +395,9 @@
             if (page === 'home') {
                 title = 'Getting Started';
                 steps = [
-                    '1. Select your **Team Name** from the dropdown.',
-                    '2. Review your **Assigned Route** and **Starting Location**.',
-                    '3. Click **START MISSION** to begin the timer and see your first clue.'
+                    '1. Select your <strong>Team Name</strong> from the dropdown.',
+                    '2. Review your <strong>Assigned Route</strong> and <strong>Starting Location</strong>.',
+                    '3. Click <strong>START MISSION</strong> to begin the timer and see your first clue.'
                 ];
             } else if (page === 'trail') {
                 title = 'Clue Solving Rules';
@@ -388,7 +411,7 @@
                 title = 'Mission Review';
                 steps = [
                     '1. If your mission is not complete, solve the final puzzle (or skip it).',
-                    '2. After completion, check your **Final Time** and penalties.',
+                    '2. Use the **Review Clue Answers** button to see your answers.',
                     '3. Click the **Email Results** button to submit your score to your leader.'
                 ];
             }
@@ -602,10 +625,10 @@
                 ${isFinished ? renderFinalSubmitted(finalTime, penaltyMin, state) : renderFinalChallenge()}
 
                 <div class="mt-8 pt-4 border-t border-gray-200">
-                     <button onclick="window.APP_STATE.view='review'; pauseTimer(); window.render();" class="w-full bg-gray-200 text-gray-800 font-bold py-2 px-4 rounded-lg hover:bg-gray-300">
+                     <button onclick="window.showReviewModal()" class="w-full bg-gray-200 text-gray-800 font-bold py-2 px-4 rounded-lg hover:bg-gray-300">
                         Review Clue Answers
                     </button>
-                    <p class="text-xs text-gray-500 mt-2">Check your answers/progress before final submission. Click the **Back to Home** button to return here.</p>
+                    <p class="text-xs text-gray-500 mt-2">Check your submitted answers before final submission.</p>
                 </div>
             `;
             return html;
@@ -703,22 +726,13 @@
                 </div>
             `;
         }
-        
-        const renderReviewView = () => {
-            pauseTimer(); 
+
+        const renderReviewModalContent = () => {
             const trailId = APP_STATE.currentTrail;
-            const clues = TRAILS_ORDER[trailId];
+            if (!trailId) return 'Please start a mission first.';
             
-            let html = `
-                <button onclick="window.APP_STATE.view='home'; pauseTimer(); window.render();" class="mb-4 text-indigo-600 hover:text-indigo-800 font-semibold flex items-center">
-                    <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path></svg>
-                    Back to Home (Return to Final Page)
-                </button>
-                <h2 class="text-2xl font-bold text-gray-800 mb-4">Review Your Answers</h2>
-                <p class="text-sm text-gray-600 mb-6">Review your submitted answers for Trail ${trailId}. **Note:** This is a read-only view and the timer is paused.</p>
-                
-                <div class="space-y-4">
-            `;
+            const clues = TRAILS_ORDER[trailId];
+            let html = '';
 
             clues.forEach((clueNum, index) => {
                 const state = getClueDisplayState(clueNum);
@@ -734,7 +748,7 @@
                             <span class="text-lg font-bold w-6 h-6 flex items-center justify-center rounded-full mr-3 ${isSolved ? 'bg-green-500 text-white' : (isSkipped ? 'bg-orange-500 text-white' : 'bg-gray-500 text-white')}">${index + 1}</span>
                             <h3 class="font-semibold text-gray-800">${clueData.name}</h3>
                         </div>
-                        <p class="text-sm text-gray-600 mb-3 ml-9">${clueData.description}</p>
+                        <p class="text-sm text-gray-600 mb-3 ml-9">Attempts: ${APP_STATE.attempts[clueNum] || 0}, Hints: ${APP_STATE.hintsUsed[clueNum] || 0}</p>
                         
                         <div class="ml-9 flex items-center space-x-2">
                             <input 
@@ -751,8 +765,53 @@
                 `;
             });
 
-            html += `</div>`;
-            return html;
+            // Add final puzzle status
+            const finalState = getClueDisplayState('final');
+            const finalInput = APP_STATE.answers['final'] || (finalState === 'skipped' ? 'SKIPPED' : 'Not yet solved');
+            const finalClass = finalState === 'solved' ? 'input-correct' : (finalState === 'skipped' ? 'skipped-input' : 'border-gray-300 bg-gray-100');
+            const finalLabel = finalState === 'solved' ? 'CORRECT' : (finalState === 'skipped' ? 'SKIPPED' : 'PENDING');
+            
+            html += `
+                <div class="p-3 rounded-xl border-2 border-red-500 bg-red-50">
+                    <h3 class="text-lg font-bold text-red-700 mb-2">FINAL PUZZLE</h3>
+                    <div class="ml-0 flex items-center space-x-2">
+                        <input 
+                            type="text" 
+                            value="${finalInput}"
+                            disabled
+                            class="w-full p-2 border rounded-lg text-gray-700 ${finalClass}"
+                        >
+                        <span class="text-sm font-bold flex-shrink-0 ${finalState === 'solved' ? 'text-green-600' : (finalState === 'skipped' ? 'text-orange-600' : 'text-gray-500')}">
+                            ${finalLabel}
+                        </span>
+                    </div>
+                </div>
+            `;
+            
+            document.getElementById('review-clues-container').innerHTML = html;
+        };
+
+        const showReviewModal = () => {
+            renderReviewModalContent();
+            const modal = document.getElementById('review-modal');
+            modal.classList.remove('hidden');
+            // Animate in
+            setTimeout(() => {
+                modal.classList.add('opacity-100');
+                document.getElementById('review-modal-content').classList.remove('scale-95');
+                document.getElementById('review-modal-content').classList.add('scale-100');
+            }, 10);
+        };
+        
+        const hideReviewModal = () => {
+            const modal = document.getElementById('review-modal');
+            // Animate out
+            modal.classList.remove('opacity-100');
+            document.getElementById('review-modal-content').classList.remove('scale-100');
+            document.getElementById('review-modal-content').classList.add('scale-95');
+            setTimeout(() => {
+                modal.classList.add('hidden');
+            }, 300);
         };
 
 
@@ -790,7 +849,7 @@
                 APP_STATE.solvedBySkip[clueNumber] = 0; // Mark as correctly solved
                 APP_STATE.attempts[clueNumber] = 0; 
                 saveState(); 
-                showMessage(isBypass ? `🕵️ Master Key accepted for Clue ${clueNumber}!` : `✅ Clue ${clueNumber} solved!`, 1500);
+                showMessage(isBypass ? `🕵️ Master Key accepted for Clue <strong>${clueNumber}</strong>!` : `✅ Clue <strong>${clueNumber}</strong> solved!`, 1500);
 
                 // Re-render the trail view to update the solved state and show navigation
                 document.getElementById('main-view').innerHTML = renderTrailView();
@@ -802,9 +861,9 @@
                 saveState(); 
                 
                 if (currentAttempts === 3) {
-                     showMessage(`🤔 Wrong answer! A hint is now available for Clue ${clueNumber}.`, 3000);
+                     showMessage(`🤔 Wrong answer! A **hint** is now available for Clue <strong>${clueNumber}</strong>.`, 3000);
                 } else if (currentAttempts === 5) {
-                     showMessage(`⚠️ 5 wrong attempts! You can now skip with a ${SKIP_PENALTY / 60}-minute penalty.`, 4000);
+                     showMessage(`⚠️ 5 wrong attempts! You can now **skip** with a ${SKIP_PENALTY / 60}-minute penalty.`, 4000);
                 } else {
                     showMessage(`❌ That doesn't seem right. Keep searching!`);
                 }
@@ -830,7 +889,7 @@
                 hintContainer.classList.add('hint-revealed');
             }
             
-            showMessage(`💡 Hint used for Clue ${clueNumber}! ${HINT_PENALTY / 60} minute penalty added to final time.`, 3000);
+            showMessage(`💡 Hint used for Clue <strong>${clueNumber}</strong>! ${HINT_PENALTY / 60} minute penalty added to final time.`, 3000);
             render(); // Re-render to update the button state/penalty display
         };
 
@@ -850,7 +909,7 @@
                 pauseTimer();
             }
 
-            showMessage(`⏩ Clue ${key} skipped! ${SKIP_PENALTY / 60} minute penalty added to final time.`, 3000);
+            showMessage(`⏩ Clue <strong>${key}</strong> skipped! ${SKIP_PENALTY / 60} minute penalty added to final time.`, 3000);
             saveState(); 
         };
 
@@ -875,7 +934,7 @@
                 APP_STATE.endTime = Date.now();
                 pauseTimer(); // Stop the running timer
                 saveState(); 
-                showMessage(`🎉 Final Phrase Cracked! Time recorded.`, 2500);
+                showMessage(`🎉 Final Phrase Cracked! **Time recorded.**`, 2500);
                 render(); 
             } else {
                 const currentAttempts = (APP_STATE.attempts[clueNumber] || 0) + 1;
@@ -883,9 +942,9 @@
                 saveState(); 
 
                 if (currentAttempts === 3) {
-                     showMessage(`🤔 Wrong phrase! A final hint is now available.`, 3000);
+                     showMessage(`🤔 Wrong phrase! A **final hint** is now available.`, 3000);
                 } else if (currentAttempts === 5) {
-                     showMessage(`⚠️ 5 wrong attempts! You can now skip the final puzzle with a ${SKIP_PENALTY / 60}-minute penalty.`, 4000);
+                     showMessage(`⚠️ 5 wrong attempts! You can now **skip** the final puzzle with a ${SKIP_PENALTY / 60}-minute penalty.`, 4000);
                 } else {
                     showMessage(`❌ Incorrect phrase. Review your clues!`);
                 }
@@ -953,8 +1012,6 @@
                 mainView.innerHTML = renderTrailView();
             } else if (APP_STATE.view === 'final') {
                 mainView.innerHTML = renderFinalView();
-            } else if (APP_STATE.view === 'review') {
-                mainView.innerHTML = renderReviewView();
             } else {
                 APP_STATE.view = 'home';
                 render();
@@ -973,6 +1030,8 @@
         window.skipClue = skipClue; 
         window.showAndUseHint = showAndUseHint; 
         window.render = render; 
+        window.showReviewModal = showReviewModal;
+        window.hideReviewModal = hideReviewModal;
         window.APP_STATE = APP_STATE; 
 
         // Initialize the App
