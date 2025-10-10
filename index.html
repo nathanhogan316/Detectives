@@ -22,7 +22,6 @@
         .check-btn {
             transition: background-color 0.15s;
         }
-        /* Leaderboard and Tracker styles are no longer needed, but keeping common styles */
     </style>
 </head>
 <body class="p-4 md:p-8">
@@ -54,10 +53,17 @@
 
     <script>
         
-        // --- GLOBAL & FIREBASE (REMOVED) SETUP ---
+        // --- GLOBAL SETUP ---
 
+        // Email address for results submission
+        const RESULTS_EMAIL = 'nathan.h@icklefordscouts.org';
+        
         // Master Key for testing flow
         const BYPASS_KEY = 'NPH'; 
+        
+        // Penalties in seconds
+        const HINT_PENALTY = 120; // 2 minutes
+        const SKIP_PENALTY = 300; // 5 minutes
 
         // Fixed Teams and Route Assignments
         const TEAM_ROUTES = {
@@ -75,6 +81,8 @@
             timerInterval: null,
             answers: JSON.parse(localStorage.getItem('hitchinTrailAnswers')) || {},
             attempts: JSON.parse(localStorage.getItem('hitchinTrailAttempts')) || {}, 
+            hintsUsed: JSON.parse(localStorage.getItem('hitchinTrailHintsUsed')) || {}, 
+            skipsUsed: JSON.parse(localStorage.getItem('hitchinTrailSkipsUsed')) || {}, 
             penaltySeconds: parseInt(localStorage.getItem('hitchinTrailPenaltySeconds')) || 0, 
             teamName: localStorage.getItem('hitchinTeamName') || '', 
             showResetConfirm: false, 
@@ -100,6 +108,7 @@
         };
 
         const TRAIL_FINAL = "THE PAST BELONGS TO THOSE WHO SEEK IT";
+        const TRAIL_FINAL_CLUE = { name: "Final Phrase", description: "Combine the highlighted words from all 8 solved clues to crack the full phrase.", answer: TRAIL_FINAL, hint: "The first highlighted word is 'PAST' and the second is 'SEEK'.", attempts: 0 };
         
         const TRAILS_ORDER = {
             'A': [1, 5, 2, 3, 6, 7, 4, 8], 
@@ -200,6 +209,8 @@
         const saveState = () => {
             localStorage.setItem('hitchinTrailAnswers', JSON.stringify(APP_STATE.answers));
             localStorage.setItem('hitchinTrailAttempts', JSON.stringify(APP_STATE.attempts)); 
+            localStorage.setItem('hitchinTrailHintsUsed', JSON.stringify(APP_STATE.hintsUsed)); 
+            localStorage.setItem('hitchinTrailSkipsUsed', JSON.stringify(APP_STATE.skipsUsed)); 
             localStorage.setItem('hitchinTrailPenaltySeconds', APP_STATE.penaltySeconds); 
             localStorage.setItem('hitchinTeamName', APP_STATE.teamName);
             localStorage.setItem('hitchinTrail', APP_STATE.currentTrail);
@@ -210,7 +221,9 @@
         };
 
         const getClueDisplayState = (clueNumber) => {
-            return APP_STATE.answers[clueNumber] === TRAIL_CLUES[clueNumber].answer ? 'solved' : 'unsolved';
+            const key = clueNumber === 'final' ? 'final' : clueNumber;
+            const targetAnswer = clueNumber === 'final' ? TRAIL_FINAL : TRAIL_CLUES[clueNumber].answer;
+            return APP_STATE.answers[key] === targetAnswer ? 'solved' : 'unsolved';
         };
 
         const allCluesSolved = () => {
@@ -227,6 +240,8 @@
             // Clear all local state variables
             APP_STATE.answers = {};
             APP_STATE.attempts = {};
+            APP_STATE.hintsUsed = {};
+            APP_STATE.skipsUsed = {};
             APP_STATE.penaltySeconds = 0;
             APP_STATE.startTime = null;
             APP_STATE.endTime = null;
@@ -362,6 +377,7 @@
                 const isSolved = getClueDisplayState(clueNum) === 'solved';
                 const clueData = TRAIL_CLUES[clueNum];
                 const attemptCount = APP_STATE.attempts[clueNum] || 0;
+                const hintUsed = APP_STATE.hintsUsed[clueNum] || 0;
 
                 html += `
                     <div class="p-3 rounded-xl border border-gray-200 ${isSolved ? 'bg-green-50 clue-solved' : 'bg-gray-50'}">
@@ -395,13 +411,14 @@
                             <div class="ml-9 mt-2 p-2 bg-indigo-50 border-l-4 border-indigo-400 text-sm text-indigo-800 rounded">
                                 <p class="font-bold mb-1">HINT (Attempt ${attemptCount}):</p>
                                 <p>${clueData.hint}</p>
+                                ${hintUsed === 0 ? `<button onclick="window.useHint(${clueNum})" class="mt-2 text-xs text-indigo-600 font-semibold underline hover:text-indigo-800">Use Hint (+2 Min Penalty)</button>` : `<p class="mt-2 text-xs text-indigo-700 font-semibold">Hint Used. (${HINT_PENALTY / 60} min penalty applied)</p>`}
                             </div>
                         ` : ''}
 
                         ${!isSolved && attemptCount >= 5 ? `
                             <div class="ml-9 mt-3 pt-3 border-t border-red-200 text-right">
                                 <button onclick="window.skipClue(${clueNum})" class="bg-red-600 text-white font-bold py-1 px-3 rounded-lg hover:bg-red-700 text-xs shadow-md">
-                                    Skip Clue (+5 Min Penalty)
+                                    Skip Clue (+${SKIP_PENALTY / 60} Min Penalty)
                                 </button>
                             </div>
                         ` : ''}
@@ -427,7 +444,7 @@
         };
 
         const renderFinalView = () => {
-            const isSolved = APP_STATE.answers['final'] === TRAIL_FINAL;
+            const isSolved = getClueDisplayState('final') === 'solved';
             const finalTime = formatTime(calculateElapsedSeconds());
             const penaltyMin = Math.round(APP_STATE.penaltySeconds / 60);
             
@@ -445,6 +462,8 @@
         };
 
         const renderFinalSubmitted = (finalTime, penaltyMin) => {
+            const emailLink = generateResultsMailtoLink(finalTime, penaltyMin);
+            
             return `
                 <div class="text-center p-6 bg-green-100 rounded-xl border-4 border-green-500">
                     <p class="text-3xl font-extrabold text-green-700 mb-2">MISSION ACCOMPLISHED!</p>
@@ -452,14 +471,23 @@
                     <p class="text-3xl font-extrabold text-green-600 mb-2">${finalTime}</p>
                     ${penaltyMin > 0 ? `<p class="text-sm text-red-500 font-bold mb-3">Includes a ${penaltyMin} minute time penalty.</p>` : ''}
                     <p class="text-base text-gray-700 mb-4">You have successfully cracked the final phrase:</p>
-                    <p class="text-3xl italic font-serif text-green-900 mt-2">"${TRAIL_FINAL}"</p>
-                    <p class="mt-4 text-sm text-gray-500">Your final time is recorded locally on this device.</p>
+                    <p class="text-2xl italic font-serif text-green-900 mt-2">"${TRAIL_FINAL}"</p>
+                    
+                    <h3 class="text-lg font-bold text-gray-800 mt-6 mb-3">Submit Your Results</h3>
+                    <a href="${emailLink}" class="w-full inline-block bg-indigo-600 text-white font-bold py-3 px-4 rounded-lg hover:bg-indigo-700 check-btn transition duration-150 shadow-md">
+                        <svg class="w-5 h-5 inline mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8m-2 4v4a2 2 0 01-2 2H7a2 2 0 01-2-2v-4"></path></svg>
+                        Email Results to Scout Leader
+                    </a>
+                    <p class="mt-4 text-xs text-gray-500">This will open your device's email app with the results pre-filled.</p>
                 </div>
             `;
         }
         
         const renderFinalChallenge = () => {
-             if (!allCluesSolved()) {
+            const finalAttempts = APP_STATE.attempts['final'] || 0;
+            const finalHintUsed = APP_STATE.hintsUsed['final'] || 0;
+
+            if (!allCluesSolved()) {
                 return `
                     <div class="text-center p-6 bg-red-100 rounded-xl border-2 border-red-400">
                         <p class="text-lg font-bold text-red-800">CLUES REMAINING!</p>
@@ -486,6 +514,23 @@
                     <button onclick="window.checkFinalAnswer()" class="w-full bg-red-600 text-white font-bold py-3 px-4 rounded-lg hover:bg-red-700 active:bg-red-800 check-btn">
                         CRACK THE LEDGER
                     </button>
+                    
+                    ${finalAttempts >= 3 && finalHintUsed === 0 ? `
+                        <div class="mt-4 p-2 bg-indigo-50 border-l-4 border-indigo-400 text-sm text-indigo-800 rounded">
+                            <p class="font-bold mb-1">FINAL HINT (Attempt ${finalAttempts}):</p>
+                            <p>${TRAIL_FINAL_CLUE.hint}</p>
+                            <button onclick="window.useHint('final')" class="mt-2 text-xs text-indigo-600 font-semibold underline hover:text-indigo-800">Use Hint (+2 Min Penalty)</button>
+                        </div>
+                    ` : ''}
+
+                    ${finalAttempts >= 5 && (APP_STATE.skipsUsed['final'] || 0) === 0 ? `
+                        <div class="mt-4 pt-3 border-t border-red-200 text-right">
+                            <button onclick="window.skipClue('final')" class="bg-red-600 text-white font-bold py-1 px-3 rounded-lg hover:bg-red-700 text-xs shadow-md">
+                                Skip Final Puzzle (+${SKIP_PENALTY / 60} Min Penalty)
+                            </button>
+                        </div>
+                    ` : ''}
+
                 </div>
             `;
         }
@@ -515,7 +560,7 @@
                     isCorrect = true;
                 }
             }
-            if (clueNumber === 3 && normalizedInput === normalizeAnswer('15TH')) {
+            if (clueNumber === 3 && (normalizedInput === normalizeAnswer('15TH') || normalizedInput === normalizedCorrect)) {
                  isCorrect = true;
             }
 
@@ -535,9 +580,9 @@
                 saveState(); 
                 
                 if (currentAttempts === 3) {
-                     showMessage(`🤔 Wrong answer! Here's an additional clue for Clue ${clueNumber}.`, 3000);
+                     showMessage(`🤔 Wrong answer! A hint is now available for Clue ${clueNumber}.`, 3000);
                 } else if (currentAttempts === 5) {
-                     showMessage(`⚠️ 5 wrong attempts! You can now skip with a 5-minute penalty.`, 4000);
+                     showMessage(`⚠️ 5 wrong attempts! You can now skip with a ${SKIP_PENALTY / 60}-minute penalty.`, 4000);
                 } else {
                     showMessage(`❌ That doesn't seem right. Keep searching!`);
                 }
@@ -548,40 +593,97 @@
             }
         };
         
-        const skipClue = (clueNumber) => {
-            const penalty = 300; // 5 minutes in seconds
+        const useHint = (clueNumber) => {
+            if (APP_STATE.hintsUsed[clueNumber]) return;
 
-            APP_STATE.answers[clueNumber] = TRAIL_CLUES[clueNumber].answer; // Solve it with penalty
-            APP_STATE.attempts[clueNumber] = 0; // Reset attempts
-            APP_STATE.penaltySeconds += penalty; // Add penalty
+            APP_STATE.hintsUsed[clueNumber] = 1; 
+            APP_STATE.penaltySeconds += HINT_PENALTY; // Add penalty
             
-            showMessage(`⏩ Clue ${clueNumber} skipped! ${penalty / 60} minute penalty added to final time.`, 3000);
+            showMessage(`💡 Hint used for Clue ${clueNumber}! ${HINT_PENALTY / 60} minute penalty added to final time.`, 3000);
+            saveState(); 
+        };
+
+        const skipClue = (clueNumber) => {
+            if (APP_STATE.skipsUsed[clueNumber]) return;
+            
+            const targetClue = clueNumber === 'final' ? TRAIL_FINAL_CLUE : TRAIL_CLUES[clueNumber];
+
+            APP_STATE.answers[clueNumber] = targetClue.answer; // Solve it with penalty
+            APP_STATE.skipsUsed[clueNumber] = 1; 
+            APP_STATE.attempts[clueNumber] = 0; // Reset attempts
+            APP_STATE.penaltySeconds += SKIP_PENALTY; // Add penalty
+            
+            showMessage(`⏩ Clue ${clueNumber} skipped! ${SKIP_PENALTY / 60} minute penalty added to final time.`, 3000);
             saveState(); 
         };
 
         const checkFinalAnswer = () => {
+            const clueNumber = 'final';
             const inputElement = document.getElementById('final-input');
             const userInput = inputElement.value;
+            const targetAnswer = TRAIL_FINAL;
 
             if (!allCluesSolved()) {
                 showMessage("Solve all 8 clues before attempting the final phrase!");
                 return;
             }
             
-            const isBypass = normalizeAnswer(userInput) === BYPASS_KEY;
+            const normalizedInput = normalizeAnswer(userInput);
+            const isBypass = normalizedInput === BYPASS_KEY;
+            const isCorrect = isBypass || (normalizedInput === normalizeAnswer(targetAnswer));
 
-            if (normalizeAnswer(userInput) === normalizeAnswer(TRAIL_FINAL) || isBypass) {
-                APP_STATE.answers['final'] = TRAIL_FINAL;
+            if (isCorrect) {
+                APP_STATE.answers[clueNumber] = targetAnswer;
                 APP_STATE.endTime = Date.now();
                 pauseTimer(); // Stop the running timer
                 saveState(); 
                 showMessage(`🎉 Final Phrase Cracked! Time recorded.`, 2500);
                 render(); 
             } else {
-                showMessage(`❌ Incorrect phrase. Review your clues!`);
+                const currentAttempts = (APP_STATE.attempts[clueNumber] || 0) + 1;
+                APP_STATE.attempts[clueNumber] = currentAttempts;
+                saveState(); 
+
+                if (currentAttempts === 3) {
+                     showMessage(`🤔 Wrong phrase! A final hint is now available.`, 3000);
+                } else if (currentAttempts === 5) {
+                     showMessage(`⚠️ 5 wrong attempts! You can now skip the final puzzle with a ${SKIP_PENALTY / 60}-minute penalty.`, 4000);
+                } else {
+                    showMessage(`❌ Incorrect phrase. Review your clues!`);
+                }
+
                 inputElement.classList.add('border-red-500');
                 setTimeout(() => inputElement.classList.remove('border-red-500'), 1000);
+                render();
             }
+        };
+
+        const generateResultsMailtoLink = (finalTime, penaltyMin) => {
+            const correctAnswers = Object.keys(TRAIL_CLUES).filter(num => getClueDisplayState(num) === 'solved').length;
+            const totalHintsUsed = Object.values(APP_STATE.hintsUsed).reduce((sum, count) => sum + count, 0);
+            const totalSkipsUsed = Object.values(APP_STATE.skipsUsed).reduce((sum, count) => sum + count, 0);
+
+            // Detailed tracking of which clues were skipped/hinted
+            const skipsDetail = Object.keys(APP_STATE.skipsUsed).filter(key => APP_STATE.skipsUsed[key] > 0).join(', ');
+            const hintsDetail = Object.keys(APP_STATE.hintsUsed).filter(key => APP_STATE.hintsUsed[key] > 0).join(', ');
+
+            // URL Encoding is critical for mailto links
+            const subject = encodeURIComponent(`Hitchin History Detectives - Results for Team ${APP_STATE.teamName}`);
+            
+            let body = `Team Name: ${APP_STATE.teamName}`;
+            body += `\nFinal Time (with penalty): ${finalTime}`;
+            body += `\n\n--- MISSION STATS ---`;
+            body += `\nCorrect Clues Solved: ${correctAnswers}/8`;
+            body += `\nFinal Puzzle Solved: ${getClueDisplayState('final') === 'solved' ? 'YES' : 'SKIPPED/INCORRECT'}`;
+            body += `\n\nTotal Penalty Time: ${penaltyMin} minutes`;
+            body += `\n\nTotal Hints Used: ${totalHintsUsed} (Clues: ${hintsDetail || 'None'})`;
+            body += `\nTotal Skips Used: ${totalSkipsUsed} (Clues: ${skipsDetail || 'None'})`;
+            body += `\n\n--- END OF REPORT ---`;
+            body += `\n\n(This result was generated on the team's device and may require verification.)`;
+
+            const encodedBody = encodeURIComponent(body).replace(/%0A/g, '%0D%0A'); // Add carriage return for better line breaks on some clients
+
+            return `mailto:${RESULTS_EMAIL}?subject=${subject}&body=${encodedBody}`;
         };
         
         // --- MAIN RENDER FUNCTION ---
@@ -609,6 +711,7 @@
         window.checkClueAnswer = checkClueAnswer;
         window.checkFinalAnswer = checkFinalAnswer;
         window.skipClue = skipClue; 
+        window.useHint = useHint;
         window.render = render; 
         window.APP_STATE = APP_STATE; 
 
