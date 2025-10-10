@@ -99,7 +99,7 @@
         const RESULTS_EMAIL = 'nathan.h@icklefordscouts.org';
         
         // Admin secrets
-        const BYPASS_KEY = 'NPH'; // Kept as a secret constant
+        const BYPASS_KEY = 'NPH'; 
         const RESET_PASSWORD = 'scouts';
         
         // Penalties in seconds
@@ -115,7 +115,7 @@
         };
 
         const APP_STATE = {
-            view: localStorage.getItem('hitchinTrail') ? 'trail' : 'home', // Start on trail if one is set
+            view: localStorage.getItem('hitchinTrail') ? 'trail' : 'home', 
             currentTrail: localStorage.getItem('hitchinTrail') || null, 
             startTime: localStorage.getItem('hitchinTrailStartTime') ? parseInt(localStorage.getItem('hitchinTrailStartTime')) : null,
             endTime: localStorage.getItem('hitchinTrailEndTime') ? parseInt(localStorage.getItem('hitchinTrailEndTime')) : null, 
@@ -143,7 +143,7 @@
         };
         
 
-        // --- TRAIL DATA (Clues updated) ---
+        // --- TRAIL DATA ---
         
         const TRAIL_CLUES = {
             1: { name: "A Place of Quiet Recreation", description: "Find the stone plaque near the riverside. What <strong>year</strong> did this place of 'quiet recreation' open?", answer: '1982', hint: "The year is in the late 20th century, look for a date format like '19XX' near the water." },
@@ -156,17 +156,90 @@
             8: { name: "The Lost Translator", description: "Find the house linked to a Bible translator on Tilehouse Street. Take the number of <strong>letters</strong> in their first name and multiply by <strong>2</strong>.", answer: '14', hint: "The translator is George Sale, look for the plaque on the relevant house." },
         };
 
-        // --- NAVIGATION INSTRUCTIONS (Corrected Logic) ---
-        // Instructions guide the team to the NEXT location based on the clue number they just finished.
+        // --- DYNAMIC NAVIGATION INSTRUCTIONS (Current Clue -> Next Clue) ---
         const TRAIL_NAVIGATION = {
-            1: "Proceed towards St Mary's Church. The next clue is near the main entrance.",
-            2: "Walk toward the Market Place. The next clue is located near the central pub sign.",
-            3: "Navigate to the side of The Sun Inn (near the large bell).",
-            4: "Head toward Tilehouse Street. The next clue is near a historical blue plaque.",
-            5: "Continue along Tilehouse Street until you reach the Priory gate.",
-            6: "Walk back towards the town centre and locate the British Schools Museum.",
-            7: "Head back to the River Hiz area. The next clue is near the riverside stone plaque.",
-            8: "Navigate to the final meeting point to check your final phrase answer."
+            // From Clue 1 (River Hiz)
+            1: {
+                2: "Walk across the bridge and proceed to the main gate of St Mary's Church (Clue 2).",
+                3: "Cross the bridge and head directly to the tower of St Mary's Church (Clue 3).",
+                4: "Head through the town to the Market Place and locate the pub sign (Clue 4).",
+                5: "Walk through the town centre to The Sun Inn and find the side street (Clue 5).",
+                6: "Go up to the main street, cross over, and walk west to the British Schools Museum (Clue 6).",
+                7: "Walk towards the western end of Tilehouse Street to the Priory Gates (Clue 7).",
+                8: "Walk up Tilehouse Street to find the relevant historical plaque (Clue 8)."
+            },
+            // From Clue 2 (St Mary's Church Gate)
+            2: {
+                1: "Exit the churchyard, cross the road, and head toward the River Hiz area (Clue 1).",
+                3: "Walk toward the main church tower at the base of the church (Clue 3).",
+                4: "Exit the churchyard and walk across to the Market Place, finding the pub sign (Clue 4).",
+                5: "Walk around the Market Place to The Sun Inn and find the side street (Clue 5).",
+                6: "Head to the main road and walk west to the British Schools Museum (Clue 6).",
+                7: "Walk west down Tilehouse Street to the Priory Gates (Clue 7).",
+                8: "Walk up Tilehouse Street to find the relevant historical plaque (Clue 8)."
+            },
+            // From Clue 3 (St Mary's Church Tower)
+            3: {
+                1: "Exit the church grounds and walk toward the River Hiz area (Clue 1).",
+                2: "Walk to the main church gate entrance (Clue 2).",
+                4: "Exit the churchyard and head directly to the Market Place pub sign (Clue 4).",
+                5: "Walk around the Market Place to The Sun Inn and find the side street (Clue 5).",
+                6: "Head to the main road and walk west to the British Schools Museum (Clue 6).",
+                7: "Walk west down Tilehouse Street to the Priory Gates (Clue 7).",
+                8: "Walk up Tilehouse Street to find the relevant historical plaque (Clue 8)."
+            },
+            // From Clue 4 (Market Place)
+            4: {
+                1: "Walk toward the river and locate the 'Quiet Recreation' plaque (Clue 1).",
+                2: "Head to St Mary's Church and locate the small stone near the gate (Clue 2).",
+                3: "Head to St Mary's Church and locate the stone with the oldest date near the tower (Clue 3).",
+                5: "Walk around the Market Place to The Sun Inn and find the side street (Clue 5).",
+                6: "Walk west along the main road toward the British Schools Museum (Clue 6).",
+                7: "Walk to Tilehouse Street and head west to the Priory Gates (Clue 7).",
+                8: "Walk to Tilehouse Street and locate the blue historical plaque (Clue 8)."
+            },
+            // From Clue 5 (The Sun Inn)
+            5: {
+                1: "Walk back through the town centre toward the river and locate the 'Quiet Recreation' plaque (Clue 1).",
+                2: "Head to St Mary's Church and locate the small stone near the gate (Clue 2).",
+                3: "Head to St Mary's Church and locate the stone with the oldest date near the tower (Clue 3).",
+                4: "Walk back to the centre of the Market Place and locate the pub sign (Clue 4).",
+                6: "Walk west down the main road to the British Schools Museum (Clue 6).",
+                7: "Walk to the end of Tilehouse Street to the Priory Gates (Clue 7).",
+                8: "Walk along Tilehouse Street to locate the blue historical plaque (Clue 8)."
+            },
+            // From Clue 6 (British Schools Museum)
+            6: {
+                1: "Walk through the town centre to the river area and find the 'Quiet Recreation' plaque (Clue 1).",
+                2: "Walk east along the main road to St Mary's Church gate (Clue 2).",
+                3: "Walk east along the main road to St Mary's Church tower (Clue 3).",
+                4: "Walk east along the main road to the Market Place pub sign (Clue 4).",
+                5: "Walk east along the main road and find the side street for The Sun Inn (Clue 5).",
+                7: "Walk to the end of Tilehouse Street to the Priory Gates (Clue 7).",
+                8: "Walk onto Tilehouse Street and locate the blue historical plaque (Clue 8)."
+            },
+            // From Clue 7 (Priory Gates)
+            7: {
+                1: "Walk back through the town centre to the river area (Clue 1).",
+                2: "Walk along Tilehouse Street and continue to St Mary's Church gate (Clue 2).",
+                3: "Walk along Tilehouse Street and continue to St Mary's Church tower (Clue 3).",
+                4: "Walk to the Market Place pub sign (Clue 4).",
+                5: "Walk to The Sun Inn side street (Clue 5).",
+                6: "Walk to the main road and locate the British Schools Museum (Clue 6).",
+                8: "Walk along Tilehouse Street and locate the blue historical plaque (Clue 8)."
+            },
+            // From Clue 8 (Tilehouse Street Plaque)
+            8: {
+                1: "Walk through the town centre to the river area (Clue 1).",
+                2: "Walk toward St Mary's Church gate (Clue 2).",
+                3: "Walk toward St Mary's Church tower (Clue 3).",
+                4: "Walk to the Market Place pub sign (Clue 4).",
+                5: "Walk to The Sun Inn side street (Clue 5).",
+                6: "Walk to the main road and locate the British Schools Museum (Clue 6).",
+                7: "Continue along Tilehouse Street to the Priory Gates (Clue 7)."
+            },
+            // Final Step (always the same)
+            'final': "Navigate to the designated final meeting point."
         };
 
         const TRAIL_FINAL = "THE PAST BELONGS TO THOSE WHO SEEK IT";
@@ -525,6 +598,18 @@
                 const inputClass = isSolved ? 'input-correct' : (isSkipped ? 'skipped-input' : 'border-gray-300');
                 const inputValue = isSkipped ? 'SKIPPED' : (APP_STATE.answers[clueNum] || '');
 
+                // Determine the next clue number for navigation
+                const nextClueNum = index < clues.length - 1 ? clues[index + 1] : 'final';
+                const currentClueNum = clues[index];
+                
+                // Get the correct navigation text
+                let navigationText = '';
+                if (nextClueNum === 'final') {
+                    navigationText = TRAIL_NAVIGATION['final'];
+                } else if (TRAIL_NAVIGATION[currentClueNum] && TRAIL_NAVIGATION[currentClueNum][nextClueNum]) {
+                    navigationText = TRAIL_NAVIGATION[currentClueNum][nextClueNum];
+                }
+
 
                 html += `
                     <div class="p-3 rounded-xl border border-gray-200 ${isSolved ? 'bg-green-50 clue-solved' : (isSkipped ? 'bg-orange-50' : 'bg-gray-50')}">
@@ -580,9 +665,9 @@
                         ` : ''}
                     </div>
                     
-                    ${isFinished && index < clues.length - 1 ? `
+                    ${isFinished && navigationText ? `
                         <div class="p-3 my-4 bg-blue-100 rounded-xl border-l-4 border-blue-500 text-blue-800 font-semibold shadow-md">
-                            <p class="text-sm">➡️ **Next Stop:** ${TRAIL_NAVIGATION[clues[index + 1]]}</p>
+                            <p class="text-sm">➡️ **Next Stop:** ${navigationText}</p>
                         </div>
                     ` : ''}
                 `;
@@ -834,13 +919,14 @@
             const isBypass = normalizedInput === BYPASS_KEY;
             let isCorrect = isBypass || (normalizedInput === normalizedCorrect); 
 
-            // Special handling for clue 7 and 3
+            // Special handling for clue 7 (YEAR/FAMILY NAME) and 3 (XXth Century)
             if (clueNumber === 7) {
+                // Allows '1317/RADCLIFFE', '1317 RADCLIFFE', etc.
                 if (normalizedInput.includes(normalizeAnswer('1317')) && normalizedInput.includes(normalizeAnswer('RADCLIFFE'))) {
                     isCorrect = true;
                 }
             }
-            if (clueNumber === 3 && (normalizedInput === normalizeAnswer('15TH') || normalizedInput === normalizedCorrect)) {
+            if (clueNumber === 3 && (normalizedInput === normalizeAnswer('15TH CENTURY') || normalizedInput === normalizedCorrect)) {
                  isCorrect = true;
             }
 
