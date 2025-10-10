@@ -22,6 +22,12 @@
         .check-btn {
             transition: background-color 0.15s;
         }
+        .hint-content {
+            display: none;
+        }
+        .hint-revealed .hint-content {
+            display: block;
+        }
     </style>
 </head>
 <body class="p-4 md:p-8">
@@ -67,10 +73,10 @@
 
         // Fixed Teams and Route Assignments
         const TEAM_ROUTES = {
-            'Eagles': 'A',
-            'Cobras': 'B',
-            'Wolves': 'C',
-            'Stags': 'D'
+            '🦅 Eagles': 'A',
+            '🐍 Cobras': 'B',
+            '🐺 Wolves': 'C',
+            '🦌 Stags': 'D'
         };
 
         const APP_STATE = {
@@ -94,17 +100,17 @@
         };
         
 
-        // --- TRAIL DATA (Unchanged) ---
+        // --- TRAIL DATA (Words bolded) ---
         
         const TRAIL_CLUES = {
-            1: { name: "A Place of Quiet Recreation", description: "Find the stone plaque near the riverside. What **year** did this place of 'quiet recreation' open?", answer: '1982', hint: "The year is in the late 20th century, look for a date format like '19XX' near the water." },
-            2: { name: "The Hidden Marker", description: "Near the church gate, look for a small stone with carved **initials**. What are they?", answer: 'W.W.W.', hint: "The initials belong to a historical figure who donated to the church. Look low to the ground." },
-            3: { name: "The Church That Built a Town", description: "Find the oldest date carved into the stonework of St Mary's Church. State the **Century** (e.g., '15th Century').", answer: '15th Century', hint: "Check the base of the main tower; the stonework dates back to the 1400s." },
-            4: { name: "Market Mysteries", description: "At the Rose & Crown sign in the Market Place, how many **crowns** can you count?", answer: '3', hint: "Look carefully at the physical sign and not the building's facade." },
-            5: { name: "The Bread and the Bell", description: "At The Sun Inn, find the year on the building. Subtract **1600** from that year. (Answer is the result, e.g., '-61').", answer: '-61', hint: "The year carved above the door is 1539." },
-            6: { name: "The School That Taught a Nation", description: "On the blue plaque at the British Schools Museum, add the **two years** mentioned together. (Answer is the total number, e.g., '3667').", answer: '3667', hint: "The years listed on the plaque are 1810 and 1857." },
-            7: { name: "The Priory Puzzle", description: "Find the year Hitchin Priory was **founded** and the **family name** who owned it until 1964. (Answer format: YEAR/FAMILY NAME, e.g., '1317/RADCLIFFE').", answer: '1317/RADCLIFFE', hint: "The priory was founded by a religious order in the 14th century, and the family name starts with 'R'." },
-            8: { name: "The Lost Translator", description: "Find the house linked to a Bible translator on Tilehouse Street. Take the number of **letters** in their first name and multiply by **2**.", answer: '14', hint: "The translator is George Sale, look for the plaque on the relevant house." },
+            1: { name: "A Place of Quiet Recreation", description: "Find the stone plaque near the riverside. What <strong>year</strong> did this place of 'quiet recreation' open?", answer: '1982', hint: "The year is in the late 20th century, look for a date format like '19XX' near the water." },
+            2: { name: "The Hidden Marker", description: "Near the church gate, look for a small stone with carved <strong>initials</strong>. What are they?", answer: 'W.W.W.', hint: "The initials belong to a historical figure who donated to the church. Look low to the ground." },
+            3: { name: "The Church That Built a Town", description: "Find the oldest date carved into the stonework of St Mary's Church. State the <strong>Century</strong> (e.g., '15th Century').", answer: '15th Century', hint: "Check the base of the main tower; the stonework dates back to the 1400s." },
+            4: { name: "Market Mysteries", description: "At the Rose & Crown sign in the Market Place, how many <strong>crowns</strong> can you count?", answer: '3', hint: "Look carefully at the physical sign and not the building's facade." },
+            5: { name: "The Bread and the Bell", description: "At The Sun Inn, find the year on the building. Subtract <strong>1600</strong> from that year. (Answer is the result, e.g., '-61').", answer: '-61', hint: "The year carved above the door is 1539." },
+            6: { name: "The School That Taught a Nation", description: "On the blue plaque at the British Schools Museum, add the <strong>two years</strong> mentioned together. (Answer is the total number, e.g., '3667').", answer: '3667', hint: "The years listed on the plaque are 1810 and 1857." },
+            7: { name: "The Priory Puzzle", description: "Find the year Hitchin Priory was <strong>founded</strong> and the <strong>family name</strong> who owned it until 1964. (Answer format: YEAR/FAMILY NAME, e.g., '1317/RADCLIFFE').", answer: '1317/RADCLIFFE', hint: "The priory was founded by a religious order in the 14th century, and the family name starts with 'R'." },
+            8: { name: "The Lost Translator", description: "Find the house linked to a Bible translator on Tilehouse Street. Take the number of <strong>letters</strong> in their first name and multiply by <strong>2</strong>.", answer: '14', hint: "The translator is George Sale, look for the plaque on the relevant house." },
         };
 
         const TRAIL_FINAL = "THE PAST BELONGS TO THOSE WHO SEEK IT";
@@ -281,7 +287,7 @@
         };
 
         
-        // --- RENDERING VIEWS (Modified for local) ---
+        // --- RENDERING VIEWS ---
 
         const renderHomeScreen = () => {
             const solvedCount = Object.keys(TRAIL_CLUES).filter(num => getClueDisplayState(num) === 'solved').length;
@@ -306,7 +312,7 @@
                             `<option value="${team}" ${APP_STATE.teamName === team ? 'selected' : ''}>${team}</option>`
                         ).join('')}
                     </select>
-                    <p class="text-xs text-gray-500 mt-1">Selecting a new team will **reset** any previous progress on this device.</p>
+                    <p class="text-xs text-gray-500 mt-1">Selecting a new team will <strong>reset</strong> any previous progress on this device.</p>
                 </div>
                 
                 <div class="p-3 mb-6 bg-indigo-100 rounded-xl border border-indigo-300">
@@ -337,9 +343,9 @@
 
                 <div class="mt-8 text-center p-4 bg-white rounded-xl shadow-lg border">
                     <p class="text-lg font-bold text-gray-800 mb-2">Assigned Route: <span class="text-indigo-600">${currentRoute}</span></p>
-                    <p class="text-sm text-gray-600 mb-4">Starting Location: ${startLocation}</p>
+                    <p class="text-sm text-gray-600 mb-4">Starting Location: <strong>${startLocation}</strong></p>
 
-                    <a href="https://www.google.com/maps/search/Hitchin+Town+Centre" target="_blank" class="text-sm text-blue-600 hover:text-blue-800 font-semibold flex items-center justify-center mb-4">
+                    <a href="https://www.google.com/maps/d/u/1/edit?mid=1McQ53Ut5y9ifdUm-PXi-N5atXChv2ek&usp=sharing" target="_blank" class="text-sm text-blue-600 hover:text-blue-800 font-semibold flex items-center justify-center mb-4">
                         <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.828 0l-4.243-4.243m10.606 0a9 9 0 11-4.95-4.95m4.95 4.95L12 10.9a1.998 1.998 0 012.828 0l4.243 4.243"></path></svg>
                         Open Map in New Tab
                     </a>
@@ -368,7 +374,7 @@
                     Back to Home
                 </button>
                 <h2 class="text-2xl font-bold text-indigo-700 mb-2">${APP_STATE.teamName}: Trail ${trailId}</h2>
-                <p class="text-sm text-gray-500 mb-6">Start Location: <strong>${startLocation}</strong> | Enter **${BYPASS_KEY}** to bypass any clue (Admin Test)</p>
+                <p class="text-sm text-gray-500 mb-6">Start Location: <strong>${startLocation}</strong> | Enter <strong>${BYPASS_KEY}</strong> to bypass any clue (Admin Test)</p>
 
                 <div class="space-y-4">
             `;
@@ -378,6 +384,8 @@
                 const clueData = TRAIL_CLUES[clueNum];
                 const attemptCount = APP_STATE.attempts[clueNum] || 0;
                 const hintUsed = APP_STATE.hintsUsed[clueNum] || 0;
+                const isHintReady = attemptCount >= 3;
+                const isSkipReady = attemptCount >= 5;
 
                 html += `
                     <div class="p-3 rounded-xl border border-gray-200 ${isSolved ? 'bg-green-50 clue-solved' : 'bg-gray-50'}">
@@ -407,15 +415,24 @@
                             `}
                         </div>
 
-                        ${!isSolved && attemptCount >= 3 ? `
-                            <div class="ml-9 mt-2 p-2 bg-indigo-50 border-l-4 border-indigo-400 text-sm text-indigo-800 rounded">
-                                <p class="font-bold mb-1">HINT (Attempt ${attemptCount}):</p>
-                                <p>${clueData.hint}</p>
-                                ${hintUsed === 0 ? `<button onclick="window.useHint(${clueNum})" class="mt-2 text-xs text-indigo-600 font-semibold underline hover:text-indigo-800">Use Hint (+2 Min Penalty)</button>` : `<p class="mt-2 text-xs text-indigo-700 font-semibold">Hint Used. (${HINT_PENALTY / 60} min penalty applied)</p>`}
+                        ${!isSolved && isHintReady ? `
+                            <div id="hint-container-${clueNum}" class="ml-9 mt-2 p-2 bg-indigo-50 border-l-4 border-indigo-400 text-sm text-indigo-800 rounded ${hintUsed > 0 ? 'hint-revealed' : ''}">
+                                <p class="font-bold mb-1">HINT AVAILABLE (Attempt ${attemptCount}):</p>
+                                
+                                ${hintUsed === 0 ? `
+                                    <button onclick="window.showAndUseHint(${clueNum})" class="mt-1 text-xs text-indigo-600 font-semibold underline hover:text-indigo-800">
+                                        Show Hint (+${HINT_PENALTY / 60} Min Penalty)
+                                    </button>
+                                ` : ''}
+
+                                <div class="hint-content">
+                                    <p>${clueData.hint}</p>
+                                    ${hintUsed > 0 ? `<p class="mt-2 text-xs text-indigo-700 font-semibold">Hint Used. (${HINT_PENALTY / 60} min penalty applied)</p>` : ''}
+                                </div>
                             </div>
                         ` : ''}
 
-                        ${!isSolved && attemptCount >= 5 ? `
+                        ${!isSolved && isSkipReady && (APP_STATE.skipsUsed[clueNum] || 0) === 0 ? `
                             <div class="ml-9 mt-3 pt-3 border-t border-red-200 text-right">
                                 <button onclick="window.skipClue(${clueNum})" class="bg-red-600 text-white font-bold py-1 px-3 rounded-lg hover:bg-red-700 text-xs shadow-md">
                                     Skip Clue (+${SKIP_PENALTY / 60} Min Penalty)
@@ -486,6 +503,8 @@
         const renderFinalChallenge = () => {
             const finalAttempts = APP_STATE.attempts['final'] || 0;
             const finalHintUsed = APP_STATE.hintsUsed['final'] || 0;
+            const isFinalHintReady = finalAttempts >= 3;
+            const isFinalSkipReady = finalAttempts >= 5;
 
             if (!allCluesSolved()) {
                 return `
@@ -515,15 +534,24 @@
                         CRACK THE LEDGER
                     </button>
                     
-                    ${finalAttempts >= 3 && finalHintUsed === 0 ? `
-                        <div class="mt-4 p-2 bg-indigo-50 border-l-4 border-indigo-400 text-sm text-indigo-800 rounded">
-                            <p class="font-bold mb-1">FINAL HINT (Attempt ${finalAttempts}):</p>
-                            <p>${TRAIL_FINAL_CLUE.hint}</p>
-                            <button onclick="window.useHint('final')" class="mt-2 text-xs text-indigo-600 font-semibold underline hover:text-indigo-800">Use Hint (+2 Min Penalty)</button>
+                    ${isFinalHintReady ? `
+                        <div id="hint-container-final" class="mt-4 p-2 bg-indigo-50 border-l-4 border-indigo-400 text-sm text-indigo-800 rounded ${finalHintUsed > 0 ? 'hint-revealed' : ''}">
+                            <p class="font-bold mb-1">FINAL HINT AVAILABLE (Attempt ${finalAttempts}):</p>
+                            
+                            ${finalHintUsed === 0 ? `
+                                <button onclick="window.showAndUseHint('final')" class="mt-1 text-xs text-indigo-600 font-semibold underline hover:text-indigo-800">
+                                    Show Hint (+${HINT_PENALTY / 60} Min Penalty)
+                                </button>
+                            ` : ''}
+
+                            <div class="hint-content">
+                                <p>${TRAIL_FINAL_CLUE.hint}</p>
+                                ${finalHintUsed > 0 ? `<p class="mt-2 text-xs text-indigo-700 font-semibold">Hint Used. (${HINT_PENALTY / 60} min penalty applied)</p>` : ''}
+                            </div>
                         </div>
                     ` : ''}
 
-                    ${finalAttempts >= 5 && (APP_STATE.skipsUsed['final'] || 0) === 0 ? `
+                    ${isFinalSkipReady && (APP_STATE.skipsUsed['final'] || 0) === 0 ? `
                         <div class="mt-4 pt-3 border-t border-red-200 text-right">
                             <button onclick="window.skipClue('final')" class="bg-red-600 text-white font-bold py-1 px-3 rounded-lg hover:bg-red-700 text-xs shadow-md">
                                 Skip Final Puzzle (+${SKIP_PENALTY / 60} Min Penalty)
@@ -593,14 +621,22 @@
             }
         };
         
-        const useHint = (clueNumber) => {
+        const showAndUseHint = (clueNumber) => {
             if (APP_STATE.hintsUsed[clueNumber]) return;
-
+            
+            // Apply Penalty and track use
             APP_STATE.hintsUsed[clueNumber] = 1; 
             APP_STATE.penaltySeconds += HINT_PENALTY; // Add penalty
+            saveState(); 
+            
+            // Explicitly show hint content
+            const hintContainer = document.getElementById(`hint-container-${clueNumber}`);
+            if (hintContainer) {
+                hintContainer.classList.add('hint-revealed');
+            }
             
             showMessage(`💡 Hint used for Clue ${clueNumber}! ${HINT_PENALTY / 60} minute penalty added to final time.`, 3000);
-            saveState(); 
+            render(); // Re-render to update the button state/penalty display
         };
 
         const skipClue = (clueNumber) => {
@@ -711,7 +747,7 @@
         window.checkClueAnswer = checkClueAnswer;
         window.checkFinalAnswer = checkFinalAnswer;
         window.skipClue = skipClue; 
-        window.useHint = useHint;
+        window.showAndUseHint = showAndUseHint; // New function for explicit hint reveal
         window.render = render; 
         window.APP_STATE = APP_STATE; 
 
