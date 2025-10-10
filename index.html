@@ -67,10 +67,10 @@
 
         // Fixed Teams and Route Assignments
         const TEAM_ROUTES = {
-            '🦅Eagles': 'A',
-            '🐍Cobras': 'B',
-            '🐺Wolves': 'C',
-            '🦌Stags': 'D'
+            'Eagles': 'A',
+            'Cobras': 'B',
+            'Wolves': 'C',
+            'Stags': 'D'
         };
 
         const APP_STATE = {
@@ -99,11 +99,11 @@
         const TRAIL_CLUES = {
             1: { name: "A Place of Quiet Recreation", description: "Find the stone plaque near the riverside. What **year** did this place of 'quiet recreation' open?", answer: '1982', hint: "The year is in the late 20th century, look for a date format like '19XX' near the water." },
             2: { name: "The Hidden Marker", description: "Near the church gate, look for a small stone with carved **initials**. What are they?", answer: 'W.W.W.', hint: "The initials belong to a historical figure who donated to the church. Look low to the ground." },
-            3: { name: "The Church That Built a Town", description: "Find the oldest date carved into the stonework of St Mary's Church. State the **Century** (e.g., 'XXth Century').", answer: '15th Century', hint: "Check the base of the main tower; the stonework dates back to the 1400s." },
+            3: { name: "The Church That Built a Town", description: "Find the oldest date carved into the stonework of St Mary's Church. State the **Century** (e.g., '15th Century').", answer: '15th Century', hint: "Check the base of the main tower; the stonework dates back to the 1400s." },
             4: { name: "Market Mysteries", description: "At the Rose & Crown sign in the Market Place, how many **crowns** can you count?", answer: '3', hint: "Look carefully at the physical sign and not the building's facade." },
-            5: { name: "The Bread and the Bell", description: "At The Sun Inn, find the year on the building. Subtract **1600** from that year. (Answer is the result).", answer: '-61', hint: "The year carved above the door is 1539." },
-            6: { name: "The School That Taught a Nation", description: "On the blue plaque at the British Schools Museum, add the **two years** mentioned together. (Answer is the total number, answer: '3667', hint: "The years listed on the plaque are 1810 and 1857." },
-            7: { name: "The Priory Puzzle", description: "Find the year Hitchin Priory was **founded** and the **family name** who owned it until 1964. (Answer format: YEAR/FAMILY NAME).", answer: '1317/RADCLIFFE', hint: "The priory was founded by a religious order in the 14th century, and the family name starts with 'R'." },
+            5: { name: "The Bread and the Bell", description: "At The Sun Inn, find the year on the building. Subtract **1600** from that year. (Answer is the result, e.g., '-61').", answer: '-61', hint: "The year carved above the door is 1539." },
+            6: { name: "The School That Taught a Nation", description: "On the blue plaque at the British Schools Museum, add the **two years** mentioned together. (Answer is the total number, e.g., '3667').", answer: '3667', hint: "The years listed on the plaque are 1810 and 1857." },
+            7: { name: "The Priory Puzzle", description: "Find the year Hitchin Priory was **founded** and the **family name** who owned it until 1964. (Answer format: YEAR/FAMILY NAME, e.g., '1317/RADCLIFFE').", answer: '1317/RADCLIFFE', hint: "The priory was founded by a religious order in the 14th century, and the family name starts with 'R'." },
             8: { name: "The Lost Translator", description: "Find the house linked to a Bible translator on Tilehouse Street. Take the number of **letters** in their first name and multiply by **2**.", answer: '14', hint: "The translator is George Sale, look for the plaque on the relevant house." },
         };
 
@@ -339,7 +339,7 @@
                     <p class="text-lg font-bold text-gray-800 mb-2">Assigned Route: <span class="text-indigo-600">${currentRoute}</span></p>
                     <p class="text-sm text-gray-600 mb-4">Starting Location: ${startLocation}</p>
 
-                    <a href="https://maps.app.goo.gl/PAEUapeqxkQC9YLh9?g_st=i" target="_blank" class="text-sm text-blue-600 hover:text-blue-800 font-semibold flex items-center justify-center mb-4">
+                    <a href="https://www.google.com/maps/search/Hitchin+Town+Centre" target="_blank" class="text-sm text-blue-600 hover:text-blue-800 font-semibold flex items-center justify-center mb-4">
                         <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.828 0l-4.243-4.243m10.606 0a9 9 0 11-4.95-4.95m4.95 4.95L12 10.9a1.998 1.998 0 012.828 0l4.243 4.243"></path></svg>
                         Open Map in New Tab
                     </a>
