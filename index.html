@@ -11,7 +11,7 @@
             font-family: 'Inter', sans-serif;
             background-color: #f0f4f8; /* Light Blue-Gray background */
             touch-action: manipulation;
-            padding-top: 5rem; /* Space for the fixed header */
+            padding-top: 10rem; /* INCREASED SPACE for the fixed header to prevent overlap with content/buttons */
         }
         .input-correct {
             border-color: #10b981; 
@@ -38,7 +38,7 @@
         .modal {
             transition: opacity 0.3s ease-in-out;
         }
-        /* New: Floating Timer Style */
+        /* Fixed Header Style */
         #fixed-header {
             position: fixed;
             top: 0;
@@ -46,18 +46,18 @@
             right: 0;
             z-index: 1000;
             background-color: #f0f4f8; /* Match body background */
-            padding-bottom: 0.5rem;
             box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.1);
+            padding: 1rem 0; /* Consistent top/bottom padding for the fixed block */
         }
     </style>
 </head>
 <body>
 
-    <div id="fixed-header" class="p-4 md:p-8 pb-2">
-        <div class="max-w-xl mx-auto">
+    <div id="fixed-header">
+        <div class="max-w-xl mx-auto px-4 md:px-6">
              <header class="text-center mb-4">
                 <h1 class="text-3xl font-extrabold text-indigo-800 tracking-tight">
-                    <span class="text-yellow-600">🕵️</span> **Hitchin History Detectives**
+                    <span class="text-yellow-600">🕵️</span> <strong>Hitchin History Detectives</strong>
                 </h1>
                 <p class="text-lg text-gray-600 mt-1">Scout Trail - Town Centre Mission</p>
             </header>
@@ -271,10 +271,10 @@
         };
 
         const START_LOCATIONS = {
-            'A': 'River Hiz (A Place of Quiet Recreation, Clue 1)',
-            'B': 'Market Place (Rose & Crown, Clue 4)',
-            'C': 'British Schools Museum (Clue 6)',
-            'D': 'Hitchin Priory (Clue 7)'
+            'A': 'River Hiz (A Place of Quiet Recreation)',
+            'B': 'Market Place (Rose & Crown)',
+            'C': 'British Schools Museum',
+            'D': 'Hitchin Priory'
         };
 
 
@@ -428,7 +428,7 @@
                 resetGame(true);
                 hideResetConfirmation();
             } else {
-                showMessage("❌ **Incorrect password**.", 2000);
+                showMessage("❌ <strong>Incorrect password</strong>.", 2000);
             }
         };
 
@@ -455,14 +455,14 @@
             localStorage.clear(); 
 
             pauseTimer();
-            showMessage("Mission progress has been **wiped**. Good luck!", 2500);
+            showMessage("Mission progress has been <strong>wiped</strong>. Good luck!", 2500);
             render();
         };
 
         const handleTeamSelect = (teamName) => {
             if (APP_STATE.teamName && APP_STATE.teamName !== teamName) {
                 // IMPORTANT: New team selected, advise a reset to prevent carrying over time/answers
-                showMessage(`Switched to Team <strong>${teamName}</strong>. Remember to **reset** if starting a new trail.`, 4000);
+                showMessage(`Switched to Team <strong>${teamName}</strong>. Remember to <strong>reset</strong> if starting a new trail.`, 4000);
             }
             
             APP_STATE.teamName = teamName;
@@ -472,7 +472,7 @@
 
         const startMission = () => {
             if (!APP_STATE.teamName || !APP_STATE.currentTrail) {
-                showMessage('Please select your **team** first!', 2000);
+                showMessage('Please select your <strong>team</strong> first!', 2000);
                 return;
             }
             APP_STATE.view = 'trail';
@@ -497,17 +497,17 @@
             } else if (page === 'trail') {
                 title = 'Clue Solving Rules';
                 steps = [
-                    '1. Find the **location** based on the clue description.',
-                    '2. Enter your answer and hit **Check**.',
-                    '3. 3 wrong attempts reveals a **Hint** (1 min penalty).',
-                    '4. 5 wrong attempts attempts reveals a **Skip** button (5 min penalty).'
+                    '1. Find the <strong>location</strong> based on the clue description.',
+                    '2. Enter your answer and hit <strong>Check</strong>.',
+                    '3. 3 wrong attempts reveals a <strong>Hint</strong> (1 min penalty).',
+                    '4. 5 wrong attempts attempts reveals a <strong>Skip</strong> button (5 min penalty).'
                 ];
             } else if (page === 'final') {
                 title = 'Mission Review';
                 steps = [
                     '1. If your mission is not complete, solve the final puzzle (or skip it).',
-                    '2. Use the **Review Clue Answers** button to see your answers.',
-                    '3. Click the **Email Results** button to submit your score to your leader.'
+                    '2. Use the <strong>Review Clue Answers</strong> button to see your answers.',
+                    '3. Click the <strong>Email Results</strong> button to submit your score to your leader.'
                 ];
             }
 
@@ -689,7 +689,7 @@
                     
                     ${isFinished && navigationText ? `
                         <div class="p-3 my-4 bg-blue-100 rounded-xl border-l-4 border-blue-500 text-blue-800 font-semibold shadow-md">
-                            <p class="text-sm">➡️ **Next Stop:** ${navigationText}</p>
+                            <p class="text-sm">➡️ <strong>Next Stop:</strong> ${navigationText}</p>
                         </div>
                     ` : ''}
                 `;
@@ -970,9 +970,9 @@
                 saveState(); 
                 
                 if (currentAttempts === 3) {
-                     showMessage(`🤔 Wrong answer! A **hint** is now available for Clue <strong>${clueNumber}</strong>.`, 3000);
+                     showMessage(`🤔 Wrong answer! A <strong>hint</strong> is now available for Clue <strong>${clueNumber}</strong>.`, 3000);
                 } else if (currentAttempts === 5) {
-                     showMessage(`⚠️ 5 wrong attempts! You can now **skip** with a ${SKIP_PENALTY / 60}-minute penalty.`, 4000);
+                     showMessage(`⚠️ 5 wrong attempts! You can now <strong>skip</strong> with a ${SKIP_PENALTY / 60}-minute penalty.`, 4000);
                 } else {
                     showMessage(`❌ That doesn't seem right. Keep searching!`);
                 }
@@ -1043,7 +1043,7 @@
                 APP_STATE.endTime = Date.now();
                 pauseTimer(); // Stop the running timer
                 saveState(); 
-                showMessage(`🎉 Final Phrase Cracked! **Time recorded.**`, 2500);
+                showMessage(`🎉 Final Phrase Cracked! <strong>Time recorded.</strong>`, 2500);
                 render(); 
             } else {
                 const currentAttempts = (APP_STATE.attempts[clueNumber] || 0) + 1;
@@ -1051,9 +1051,9 @@
                 saveState(); 
 
                 if (currentAttempts === 3) {
-                     showMessage(`🤔 Wrong phrase! A **final hint** is now available.`, 3000);
+                     showMessage(`🤔 Wrong phrase! A <strong>final hint</strong> is now available.`, 3000);
                 } else if (currentAttempts === 5) {
-                     showMessage(`⚠️ 5 wrong attempts! You can now **skip** the final puzzle with a ${SKIP_PENALTY / 60}-minute penalty.`, 4000);
+                     showMessage(`⚠️ 5 wrong attempts! You can now <strong>skip</strong> the final puzzle with a ${SKIP_PENALTY / 60}-minute penalty.`, 4000);
                 } else {
                     showMessage(`❌ Incorrect phrase. Review your clues!`);
                 }
