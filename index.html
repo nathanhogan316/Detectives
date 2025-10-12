@@ -11,6 +11,7 @@
             font-family: 'Inter', sans-serif;
             background-color: #f0f4f8; /* Light Blue-Gray background */
             touch-action: manipulation;
+            padding-top: 5rem; /* Space for the fixed header */
         }
         .input-correct {
             border-color: #10b981; 
@@ -37,24 +38,39 @@
         .modal {
             transition: opacity 0.3s ease-in-out;
         }
+        /* New: Floating Timer Style */
+        #fixed-header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+            background-color: #f0f4f8; /* Match body background */
+            padding-bottom: 0.5rem;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.1);
+        }
     </style>
 </head>
-<body class="p-4 md:p-8">
+<body>
 
-    <div id="app" class="max-w-xl mx-auto">
-        
-        <header class="text-center mb-6">
-            <h1 class="text-3xl font-extrabold text-indigo-800 tracking-tight">
-                <span class="text-yellow-600">🕵️</span> Hitchin History Detectives
-            </h1>
-            <p class="text-lg text-gray-600 mt-1">Scout Trail - Town Centre Mission</p>
-        </header>
+    <div id="fixed-header" class="p-4 md:p-8 pb-2">
+        <div class="max-w-xl mx-auto">
+             <header class="text-center mb-4">
+                <h1 class="text-3xl font-extrabold text-indigo-800 tracking-tight">
+                    <span class="text-yellow-600">🕵️</span> **Hitchin History Detectives**
+                </h1>
+                <p class="text-lg text-gray-600 mt-1">Scout Trail - Town Centre Mission</p>
+            </header>
 
-        <div id="timer-display" class="text-center mb-6 p-3 bg-indigo-500 text-white rounded-xl shadow-lg hidden">
-            <span class="text-sm font-medium uppercase opacity-80">Mission Time:</span>
-            <span id="timer-value" class="text-2xl font-extrabold ml-2">00:00:00</span>
-            <span id="penalty-display" class="text-sm block mt-1 opacity-70 italic"></span>
+            <div id="timer-display" class="text-center p-3 bg-indigo-500 text-white rounded-xl shadow-lg hidden">
+                <span class="text-sm font-medium uppercase opacity-80">Mission Time:</span>
+                <span id="timer-value" class="text-2xl font-extrabold ml-2">00:00:00</span>
+                <span id="penalty-display" class="text-sm block mt-1 opacity-70 italic"></span>
+            </div>
         </div>
+    </div>
+    
+    <div id="app" class="max-w-xl mx-auto">
         
         <div id="main-view" class="bg-white p-4 sm:p-6 rounded-xl shadow-lg">
             </div>
@@ -145,6 +161,7 @@
 
         // --- TRAIL DATA ---
         
+        // Clue descriptions updated: **strong** replaced with <strong>
         const TRAIL_CLUES = {
             1: { name: "A Place of Quiet Recreation", description: "Find the stone plaque near the riverside. What <strong>year</strong> did this place of 'quiet recreation' open?", answer: '1982', hint: "The year is in the late 20th century, look for a date format like '19XX' near the water." },
             2: { name: "The Hidden Marker", description: "Near the church gate, look for a small stone with carved <strong>initials</strong>. What are they?", answer: 'W.W.W.', hint: "The initials belong to a historical figure who donated to the church. Look low to the ground." },
@@ -157,86 +174,87 @@
         };
 
         // --- DYNAMIC NAVIGATION INSTRUCTIONS (Current Clue -> Next Clue) ---
+        // (Clue x) part removed from all directions
         const TRAIL_NAVIGATION = {
             // From Clue 1 (River Hiz)
             1: {
-                2: "Walk across the bridge and proceed to the main gate of St Mary's Church (Clue 2).",
-                3: "Cross the bridge and head directly to the tower of St Mary's Church (Clue 3).",
-                4: "Head through the town to the Market Place and locate the pub sign (Clue 4).",
-                5: "Walk through the town centre to The Sun Inn and find the side street (Clue 5).",
-                6: "Go up to the main street, cross over, and walk west to the British Schools Museum (Clue 6).",
-                7: "Walk towards the western end of Tilehouse Street to the Priory Gates (Clue 7).",
-                8: "Walk up Tilehouse Street to find the relevant historical plaque (Clue 8)."
+                2: "Walk across the bridge and proceed to the main gate of St Mary's Church.",
+                3: "Cross the bridge and head directly to the tower of St Mary's Church.",
+                4: "Head through the town to the Market Place and locate the pub sign.",
+                5: "Walk through the town centre to The Sun Inn and find the side street.",
+                6: "Go up to the main street, cross over, and walk west to the British Schools Museum.",
+                7: "Walk towards the western end of Tilehouse Street to the Priory Gates.",
+                8: "Walk up Tilehouse Street to find the relevant historical plaque."
             },
             // From Clue 2 (St Mary's Church Gate)
             2: {
-                1: "Exit the churchyard, cross the road, and head toward the River Hiz area (Clue 1).",
-                3: "Walk toward the main church tower at the base of the church (Clue 3).",
-                4: "Exit the churchyard and walk across to the Market Place, finding the pub sign (Clue 4).",
-                5: "Walk around the Market Place to The Sun Inn and find the side street (Clue 5).",
-                6: "Head to the main road and walk west to the British Schools Museum (Clue 6).",
-                7: "Walk west down Tilehouse Street to the Priory Gates (Clue 7).",
-                8: "Walk up Tilehouse Street to find the relevant historical plaque (Clue 8)."
+                1: "Exit the churchyard, cross the road, and head toward the River Hiz area.",
+                3: "Walk toward the main church tower at the base of the church.",
+                4: "Exit the churchyard and walk across to the Market Place, finding the pub sign.",
+                5: "Walk around the Market Place to The Sun Inn and find the side street.",
+                6: "Head to the main road and walk west to the British Schools Museum.",
+                7: "Walk west down Tilehouse Street to the Priory Gates.",
+                8: "Walk up Tilehouse Street to find the relevant historical plaque."
             },
             // From Clue 3 (St Mary's Church Tower)
             3: {
-                1: "Exit the church grounds and walk toward the River Hiz area (Clue 1).",
-                2: "Walk to the main church gate entrance (Clue 2).",
-                4: "Exit the churchyard and head directly to the Market Place pub sign (Clue 4).",
-                5: "Walk around the Market Place to The Sun Inn and find the side street (Clue 5).",
-                6: "Head to the main road and walk west to the British Schools Museum (Clue 6).",
-                7: "Walk west down Tilehouse Street to the Priory Gates (Clue 7).",
-                8: "Walk up Tilehouse Street to find the relevant historical plaque (Clue 8)."
+                1: "Exit the church grounds and walk toward the River Hiz area.",
+                2: "Walk to the main church gate entrance.",
+                4: "Exit the churchyard and head directly to the Market Place pub sign.",
+                5: "Walk around the Market Place to The Sun Inn and find the side street.",
+                6: "Head to the main road and walk west to the British Schools Museum.",
+                7: "Walk west down Tilehouse Street to the Priory Gates.",
+                8: "Walk up Tilehouse Street to find the relevant historical plaque."
             },
             // From Clue 4 (Market Place)
             4: {
-                1: "Walk toward the river and locate the 'Quiet Recreation' plaque (Clue 1).",
-                2: "Head to St Mary's Church and locate the small stone near the gate (Clue 2).",
-                3: "Head to St Mary's Church and locate the stone with the oldest date near the tower (Clue 3).",
-                5: "Walk around the Market Place to The Sun Inn and find the side street (Clue 5).",
-                6: "Walk west along the main road toward the British Schools Museum (Clue 6).",
-                7: "Walk to Tilehouse Street and head west to the Priory Gates (Clue 7).",
-                8: "Walk to Tilehouse Street and locate the blue historical plaque (Clue 8)."
+                1: "Walk toward the river and locate the 'Quiet Recreation' plaque.",
+                2: "Head to St Mary's Church and locate the small stone near the gate.",
+                3: "Head to St Mary's Church and locate the stone with the oldest date near the tower.",
+                5: "Walk around the Market Place to The Sun Inn and find the side street.",
+                6: "Walk west along the main road toward the British Schools Museum.",
+                7: "Walk to Tilehouse Street and head west to the Priory Gates.",
+                8: "Walk to Tilehouse Street and locate the blue historical plaque."
             },
             // From Clue 5 (The Sun Inn)
             5: {
-                1: "Walk back through the town centre toward the river and locate the 'Quiet Recreation' plaque (Clue 1).",
-                2: "Head to St Mary's Church and locate the small stone near the gate (Clue 2).",
-                3: "Head to St Mary's Church and locate the stone with the oldest date near the tower (Clue 3).",
-                4: "Walk back to the centre of the Market Place and locate the pub sign (Clue 4).",
-                6: "Walk west down the main road to the British Schools Museum (Clue 6).",
-                7: "Walk to the end of Tilehouse Street to the Priory Gates (Clue 7).",
-                8: "Walk along Tilehouse Street to locate the blue historical plaque (Clue 8)."
+                1: "Walk back through the town centre toward the river and locate the 'Quiet Recreation' plaque.",
+                2: "Head to St Mary's Church and locate the small stone near the gate.",
+                3: "Head to St Mary's Church and locate the stone with the oldest date near the tower.",
+                4: "Walk back to the centre of the Market Place and locate the pub sign.",
+                6: "Walk west down the main road to the British Schools Museum.",
+                7: "Walk to the end of Tilehouse Street to the Priory Gates.",
+                8: "Walk along Tilehouse Street to locate the blue historical plaque."
             },
             // From Clue 6 (British Schools Museum)
             6: {
-                1: "Walk through the town centre to the river area and find the 'Quiet Recreation' plaque (Clue 1).",
-                2: "Walk east along the main road to St Mary's Church gate (Clue 2).",
-                3: "Walk east along the main road to St Mary's Church tower (Clue 3).",
-                4: "Walk east along the main road to the Market Place pub sign (Clue 4).",
-                5: "Walk east along the main road and find the side street for The Sun Inn (Clue 5).",
-                7: "Walk to the end of Tilehouse Street to the Priory Gates (Clue 7).",
-                8: "Walk onto Tilehouse Street and locate the blue historical plaque (Clue 8)."
+                1: "Walk through the town centre to the river area and find the 'Quiet Recreation' plaque.",
+                2: "Walk east along the main road to St Mary's Church gate.",
+                3: "Walk east along the main road to St Mary's Church tower.",
+                4: "Walk east along the main road to the Market Place pub sign.",
+                5: "Walk east along the main road and find the side street for The Sun Inn.",
+                7: "Walk to the end of Tilehouse Street to the Priory Gates.",
+                8: "Walk onto Tilehouse Street and locate the blue historical plaque."
             },
             // From Clue 7 (Priory Gates)
             7: {
-                1: "Walk back through the town centre to the river area (Clue 1).",
-                2: "Walk along Tilehouse Street and continue to St Mary's Church gate (Clue 2).",
-                3: "Walk along Tilehouse Street and continue to St Mary's Church tower (Clue 3).",
-                4: "Walk to the Market Place pub sign (Clue 4).",
-                5: "Walk to The Sun Inn side street (Clue 5).",
-                6: "Walk to the main road and locate the British Schools Museum (Clue 6).",
-                8: "Walk along Tilehouse Street and locate the blue historical plaque (Clue 8)."
+                1: "Walk back through the town centre to the river area.",
+                2: "Walk along Tilehouse Street and continue to St Mary's Church gate.",
+                3: "Walk along Tilehouse Street and continue to St Mary's Church tower.",
+                4: "Walk to the Market Place pub sign.",
+                5: "Walk to The Sun Inn side street.",
+                6: "Walk to the main road and locate the British Schools Museum.",
+                8: "Walk along Tilehouse Street and locate the blue historical plaque."
             },
             // From Clue 8 (Tilehouse Street Plaque)
             8: {
-                1: "Walk through the town centre to the river area (Clue 1).",
-                2: "Walk toward St Mary's Church gate (Clue 2).",
-                3: "Walk toward St Mary's Church tower (Clue 3).",
-                4: "Walk to the Market Place pub sign (Clue 4).",
-                5: "Walk to The Sun Inn side street (Clue 5).",
-                6: "Walk to the main road and locate the British Schools Museum (Clue 6).",
-                7: "Continue along Tilehouse Street to the Priory Gates (Clue 7)."
+                1: "Walk through the town centre to the river area.",
+                2: "Walk toward St Mary's Church gate.",
+                3: "Walk toward St Mary's Church tower.",
+                4: "Walk to the Market Place pub sign.",
+                5: "Walk to The Sun Inn side street.",
+                6: "Walk to the main road and locate the British Schools Museum.",
+                7: "Continue along Tilehouse Street to the Priory Gates."
             },
             // Final Step (always the same)
             'final': "Navigate to the designated final meeting point."
@@ -343,7 +361,10 @@
         const showMessage = (message, duration = 2000) => {
             const box = document.getElementById('message-box');
             const content = document.getElementById('message-content');
-            content.innerHTML = message;
+            
+            // Replaced ** with <strong> in message content
+            content.innerHTML = message.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+            
             box.classList.remove('translate-y-full');
             box.classList.add('translate-y-0');
 
@@ -465,6 +486,7 @@
         const renderInstructions = (page) => {
             let title, steps;
             
+            // Replaced **strong** with <strong>
             if (page === 'home') {
                 title = 'Getting Started';
                 steps = [
@@ -478,7 +500,7 @@
                     '1. Find the **location** based on the clue description.',
                     '2. Enter your answer and hit **Check**.',
                     '3. 3 wrong attempts reveals a **Hint** (1 min penalty).',
-                    '4. 5 wrong attempts reveals a **Skip** button (5 min penalty).'
+                    '4. 5 wrong attempts attempts reveals a **Skip** button (5 min penalty).'
                 ];
             } else if (page === 'final') {
                 title = 'Mission Review';
@@ -748,8 +770,9 @@
         }
         
         const renderFinalChallenge = () => {
-            const finalAttempts = APP_STATE.attempts['final'] || 0;
-            const finalHintUsed = APP_STATE.hintsUsed['final'] || 0;
+            const clueNumber = 'final';
+            const finalAttempts = APP_STATE.attempts[clueNumber] || 0;
+            const finalHintUsed = APP_STATE.hintsUsed[clueNumber] || 0;
             const isFinalHintReady = finalAttempts >= 3;
             const isFinalSkipReady = finalAttempts >= 5;
 
@@ -800,7 +823,7 @@
                         </div>
                     ` : ''}
 
-                    ${isFinalSkipReady && (APP_STATE.skipsUsed['final'] || 0) === 0 ? `
+                    ${isFinalSkipReady && (APP_STATE.skipsUsed[clueNumber] || 0) === 0 ? `
                         <div class="mt-4 pt-3 border-t border-red-200 text-right">
                             <button onclick="window.skipClue('final')" class="bg-red-600 text-white font-bold py-1 px-3 rounded-lg hover:bg-red-700 text-xs shadow-md">
                                 Skip Final Puzzle (+${SKIP_PENALTY / 60} Min Penalty)
