@@ -11,7 +11,8 @@
             font-family: 'Inter', sans-serif;
             background-color: #f0f4f8; /* Light Blue-Gray background */
             touch-action: manipulation;
-            padding-top: 10rem; /* INCREASED SPACE for the fixed header to prevent overlap with content/buttons */
+            /* Padding now accounts for the fixed header's full height */
+            padding-top: 10rem; 
         }
         .input-correct {
             border-color: #10b981; 
@@ -55,8 +56,17 @@
 
     <div id="fixed-header">
         <div class="max-w-xl mx-auto px-4 md:px-6">
-             <header class="text-center mb-4">
-                <h1 class="text-3xl font-extrabold text-indigo-800 tracking-tight">
+            
+            <button 
+                id="home-nav-button"
+                onclick="window.APP_STATE.view='home'; pauseTimer(); window.render();" 
+                class="absolute top-2 left-4 md:left-6 text-indigo-600 hover:text-indigo-800 font-semibold flex items-center hidden"
+            >
+                <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path></svg>
+                Back to Home
+            </button>
+            
+             <header class="text-center mb-4 pt-6"> <h1 class="text-3xl font-extrabold text-indigo-800 tracking-tight">
                     <span class="text-yellow-600">🕵️</span> <strong>Hitchin History Detectives</strong>
                 </h1>
                 <p class="text-lg text-gray-600 mt-1">Scout Trail - Town Centre Mission</p>
@@ -161,7 +171,7 @@
 
         // --- TRAIL DATA ---
         
-        // Clue descriptions updated: **strong** replaced with <strong>
+        // Clue descriptions updated: <strong>strong</strong> formatting
         const TRAIL_CLUES = {
             1: { name: "A Place of Quiet Recreation", description: "Find the stone plaque near the riverside. What <strong>year</strong> did this place of 'quiet recreation' open?", answer: '1982', hint: "The year is in the late 20th century, look for a date format like '19XX' near the water." },
             2: { name: "The Hidden Marker", description: "Near the church gate, look for a small stone with carved <strong>initials</strong>. What are they?", answer: 'W.W.W.', hint: "The initials belong to a historical figure who donated to the church. Look low to the ground." },
@@ -174,7 +184,6 @@
         };
 
         // --- DYNAMIC NAVIGATION INSTRUCTIONS (Current Clue -> Next Clue) ---
-        // (Clue x) part removed from all directions
         const TRAIL_NAVIGATION = {
             // From Clue 1 (River Hiz)
             1: {
@@ -594,10 +603,6 @@
             const startLocation = START_LOCATIONS[trailId];
 
             let html = `
-                <button onclick="window.APP_STATE.view='home'; pauseTimer(); window.render();" class="mb-4 text-indigo-600 hover:text-indigo-800 font-semibold flex items-center">
-                    <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path></svg>
-                    Back to Home
-                </button>
                 <h2 class="text-2xl font-bold text-indigo-700 mb-2">${APP_STATE.teamName}: Trail ${trailId}</h2>
                 <p class="text-sm text-gray-500 mb-6">Start Location: <strong>${startLocation}</strong></p>
                 
@@ -720,10 +725,6 @@
             const penaltyMin = Math.round(APP_STATE.penaltySeconds / 60);
             
             let html = `
-                <button onclick="window.APP_STATE.view='home'; pauseTimer(); window.render();" class="mb-4 text-indigo-600 hover:text-indigo-800 font-semibold flex items-center">
-                    <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path></svg>
-                    Back to Home
-                </button>
                 <h2 class="text-2xl font-bold text-red-700 mb-4 text-center">MISSION COMPLETE</h2>
                 <p class="text-center text-gray-600 mb-6">Team: <strong>${APP_STATE.teamName}</strong></p>
                 
@@ -1113,14 +1114,19 @@
 
         const render = () => {
             const mainView = document.getElementById('main-view');
+            const homeButton = document.getElementById('home-nav-button');
+            
             updateTimerDisplay();
 
             if (APP_STATE.view === 'home') {
                 mainView.innerHTML = renderHomeScreen();
+                homeButton.classList.add('hidden');
             } else if (APP_STATE.view === 'trail' && APP_STATE.currentTrail) {
                 mainView.innerHTML = renderTrailView();
+                homeButton.classList.remove('hidden');
             } else if (APP_STATE.view === 'final') {
                 mainView.innerHTML = renderFinalView();
+                homeButton.classList.remove('hidden');
             } else {
                 APP_STATE.view = 'home';
                 render();
