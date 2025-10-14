@@ -137,7 +137,7 @@
                 </div>
                 <iframe 
                     id="map-iframe"
-                    src="https://www.google.com/maps/d/embed?mid=1McQ53Ut5y9ifdUm-PXi-N5atXChv2ek&hl=en&ehbc=2E312F" 
+                    src="https://www.google.com/maps/d/u/1/edit?mid=1McQ53Ut5y9ifdUm-PXi-N5atXChv2ek&usp=sharing" 
                     width="100%" 
                     height="90%" 
                     style="border:0;" 
@@ -160,6 +160,9 @@
         const RESET_PASSWORD = 'scouts';
         const HINT_PENALTY = 60; 
         const SKIP_PENALTY = 300; 
+
+        // YOUR GOOGLE SHEETS URL FOR REAL-TIME TRACKING
+        const SHEETS_URL = 'https://script.google.com/a/macros/icklefordscouts.org/s/AKfycbwszl0-YPlRNWdQwFlXdcrpPfI9j-UeUX0YjMCmjiqP4yqytL9I_djvP_mG9Jj0oIuXsg/exec';
 
         const TEAM_ROUTES = {
             '🦅 Eagles': 'A',
@@ -370,6 +373,55 @@
             });
         };
         
+        // --- REAL-TIME SHEETS INTEGRATION ---
+        
+        /**
+         * Sends mission data updates to the Google Sheet via the Apps Script URL.
+         * @param {string|number} clueNum - The clue number (1-8 or 'final').
+         * @param {string} status - 'SOLVED', 'SKIPPED', 'HINT_USED', or 'FINAL_COMPLETE'.
+         * @param {string} answer - The user's answer or descriptive text (e.g., 'SKIPPED', 'HINT').
+         * @param {number} penaltyChange - The penalty in seconds applied (0, 60, or 300).
+         */
+        const sendToSheets = async (clueNum, status, answer, penaltyChange) => {
+            if (!APP_STATE.teamName) {
+                console.warn("Cannot send data: Team name not set.");
+                return;
+            }
+            
+            const data = {
+                team: APP_STATE.teamName,
+                route: APP_STATE.currentTrail,
+                clue: clueNum,
+                status: status,
+                answer_submitted: answer,
+                time_current: formatTime(calculateElapsedSeconds()),
+                penalty_change: penaltyChange,
+                total_penalty_seconds: APP_STATE.penaltySeconds,
+                timestamp: new Date().toISOString(),
+                mission_status: APP_STATE.endTime ? 'COMPLETE' : 'IN_PROGRESS'
+            };
+
+            const formBody = Object.keys(data).map(key => 
+                encodeURIComponent(key) + '=' + encodeURIComponent(data[key])
+            ).join('&');
+            
+            try {
+                const response = await fetch(SHEETS_URL, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/x-www-form-urlencoded'
+                    },
+                    body: formBody,
+                    mode: 'no-cors' // Required for Google Apps Script execution
+                });
+                console.log(`Data for Clue ${clueNum} sent to Google Sheet.`);
+            } catch (error) {
+                console.error("Failed to send data to Google Sheet:", error);
+                showMessage(`⚠️ Tracking error for Clue ${clueNum}. Check connection.`, 3000);
+            }
+        };
+
+
         // --- MODAL CONTROL FUNCTIONS ---
         
         const showModal = (id) => {
@@ -534,6 +586,9 @@
                 showConfetti(); // Trigger confetti!
                 showMessage(isBypass ? `🕵️ Master Key accepted for Clue <strong>${clueNumber}</strong>!` : `✅ Clue <strong>${clueNumber}</strong> solved!`, 1500);
                 
+                // --- SHEETS SUBMISSION: SOLVED ---
+                sendToSheets(clueNumber, 'SOLVED', userInput, 0);
+
                 // Save state and show the fact modal
                 saveState(); 
                 showFactModal(clueNumber);
@@ -562,6 +617,10 @@
             
             APP_STATE.hintsUsed[clueNumber] = 1; 
             APP_STATE.penaltySeconds += HINT_PENALTY; 
+            
+            // --- SHEETS SUBMISSION: HINT USED ---
+            sendToSheets(clueNumber, 'HINT_USED', 'HINT', HINT_PENALTY);
+            
             saveState(); 
             
             const hintContainer = document.getElementById(`hint-container-${clueNumber}`);
@@ -583,6 +642,9 @@
             APP_STATE.attempts[key] = 0; 
             APP_STATE.penaltySeconds += SKIP_PENALTY; 
             
+            // --- SHEETS SUBMISSION: CLUE SKIPPED ---
+            sendToSheets(clueNumber, 'SKIPPED', 'SKIPPED', SKIP_PENALTY);
+
             if (key === 'final') {
                 APP_STATE.endTime = Date.now();
                 pauseTimer();
@@ -612,6 +674,10 @@
                 APP_STATE.solvedBySkip[clueNumber] = 0; 
                 APP_STATE.endTime = Date.now();
                 pauseTimer(); 
+                
+                // --- SHEETS SUBMISSION: FINAL COMPLETE ---
+                sendToSheets(clueNumber, 'FINAL_COMPLETE', userInput, 0);
+
                 saveState(); 
                 showConfetti();
                 showMessage(`🎉 Final Phrase Cracked! <strong>Time recorded.</strong>`, 2500);
