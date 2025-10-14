@@ -106,7 +106,7 @@
                 <div class="flex justify-between items-center pb-3 border-b border-gray-200 sticky top-0 bg-white z-10">
                     <h2 class="text-xl font-bold text-gray-800">Review Clue Answers</h2>
                     <button onclick="window.hideReviewModal()" class="text-gray-500 hover:text-gray-700">
-                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/24/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
                     </button>
                 </div>
                 <div id="review-clues-container" class="mt-4 space-y-4">
@@ -117,7 +117,7 @@
         <div id="fact-modal" class="modal fixed inset-0 bg-gray-900 bg-opacity-75 hidden flex items-center justify-center p-4 z-[1500] opacity-0">
             <div id="fact-modal-content" class="bg-white p-6 rounded-lg shadow-2xl w-full max-w-sm transform scale-95 transition-transform">
                 <div class="text-center">
-                    <svg class="w-12 h-12 text-yellow-500 mx-auto mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                    <svg class="w-12 h-12 text-yellow-500 mx-auto mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/24/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
                     <h3 class="text-xl font-bold text-indigo-700 mb-3">Hitchin History Fact!</h3>
                     <p id="fact-content" class="text-gray-700 mb-6 italic text-sm"></p>
                     <button onclick="window.hideFactModal()" class="w-full bg-indigo-600 text-white font-bold py-2 px-4 rounded-lg hover:bg-indigo-700">
@@ -132,7 +132,7 @@
                 <div class="flex justify-between items-center pb-3 border-b border-gray-200 sticky top-0 bg-white z-10">
                     <h2 class="text-xl font-bold text-gray-800">Hitchin Town Map</h2>
                     <button onclick="window.hideMapModal()" class="text-gray-500 hover:text-gray-700">
-                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/24/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
                     </button>
                 </div>
                 <iframe 
@@ -162,7 +162,7 @@
         const SKIP_PENALTY = 300; 
 
         // YOUR GOOGLE SHEETS URL FOR REAL-TIME TRACKING
-        const SHEETS_URL = 'https://script.google.com/macros/s/AKfycbxZygtxywhqqgdl2ngakyJCUQo8VyLOexyzRBBTmkze4Ee5k7dTCxwYxTdEXTlcErvAWg/exec';
+        const SHEETS_URL = 'https://script.google.com/a/macros/icklefordscouts.org/s/AKfycbwszl0-YPlRNWdQwFlXdcrpPfI9j-UeUX0YjMCmjiqP4yqytL9I_djvP_mG9Jj0oIuXsg/exec';
 
         const TEAM_ROUTES = {
             '🦅 Eagles': 'A',
@@ -198,34 +198,34 @@
         };
         
 
-        // --- TRAIL DATA (ADDED 'fact' PROPERTY) ---
+        // --- TRAIL DATA (UPDATED) ---
         
         const TRAIL_CLUES = {
-            1: { name: "A Place of Quiet Recreation", description: "Find the stone plaque near the riverside. What <strong>year</strong> did this place of 'quiet recreation' open?", answer: '1982', hint: "The year is in the late 20th century, look for a date format like '19XX' near the water.", fact: "The River Hiz was once an important waterway for local mills. This area was created as a nature reserve in 1982 to preserve the river's wildlife." },
-            2: { name: "The Hidden Marker", description: "Near the church gate, look for a small stone with carved <strong>initials</strong>. What are they?", answer: 'W.W.W.', hint: "The initials belong to a historical figure who donated to the church. Look low to the ground.", fact: "The stone commemorates William Whittingham Williams, a local businessman and philanthropist who made large donations to St Mary's Church." },
-            3: { name: "The Church That Built a Town", description: "Find the oldest date carved into the stonework of St Mary's Church. State the <strong>Century</strong> of that date (e.g., 'XXth Century').", answer: '15th Century', hint: "Check the base of the main tower; the stonework dates back to the 1400s.", fact: "The oldest parts of St Mary's Church date back to the 15th Century (1400s), making it a truly ancient structure that predates many of the town's buildings." },
-            4: { name: "Market Mysteries", description: "At the Rose & Crown sign in the Market Place, how many <strong>crowns</strong> can you count?", answer: '3', hint: "Look carefully at the physical sign and not the building's facade.", fact: "Hitchin Market has been running for over 500 years! It received its Royal Charter from King Henry VIII in the 16th century." },
-            5: { name: "The Bread and the Bell", description: "At The Sun Inn, find the year on the building. Subtract a round number from that year. (The answer is the two-digit difference, e.g., '39').", answer: '-61', hint: "The year carved above the door is 1539, subtract 1600.", fact: "The Sun Inn is one of Hitchin's oldest inns, dating back to at least 1539. It would have served as an important coaching stop on the route from London to the North." },
-            6: { name: "The School That Taught a Nation", description: "On the blue plaque at the British Schools Museum, add the <strong>two years</strong> mentioned together. (Answer is the four-digit total).", answer: '3667', hint: "The years listed on the plaque are 1810 and 1857.", fact: "The British Schools Museum is home to one of the few surviving 'monitorial' schoolrooms in the world, where older students taught younger ones." },
-            7: { name: "The Priory Puzzle", description: "Find the year Hitchin Priory was <strong>founded</strong> and the <strong>family name</strong> who owned it until 1964. (Answer format: YEAR/FAMILY NAME).", answer: '1317/RADCLIFFE', hint: "The priory was founded by a religious order in the 14th century, and the family name starts with 'R'.", fact: "Hitchin Priory was originally a Carmelite Friary founded in 1317. It was converted to a private house after King Henry VIII's Dissolution of the Monasteries." },
-            8: { name: "The Lost Translator", description: "Find the house linked to a Bible translator on Tilehouse Street. Take the number of <strong>letters</strong> in their first name and multiply by <strong>2</strong>.", answer: '14', hint: "The translator is George Sale, look for the plaque on the relevant house.", fact: "George Sale (1697–1736) was a lawyer and Orientalist famous for his definitive early English translation of the Qur'an, which is still respected today." },
+            1: { name: "A Place of Quiet Recreation", description: "Find the stone plaque near the riverside. What **year** did this place of 'quiet recreation' open?", answer: '1931', hint: "The year is in the early 20th century. Look closely at the small plaque near the water's edge, it's a four-digit number.", fact: "The area around the River Hiz has been central to Hitchin for centuries. The formal dedication of this space provides a 'PAST' glimpse into town planning." },
+            2: { name: "The Watery Church Entrance", description: "Find the path leading to the church closest to the river. How many **steps** do you have to walk **under** to enter the churchyard?", answer: '3', hint: "Look for the archway or steps that cross over the path, close to the water and the bridge.", fact: "The ancient churchyard of St Mary's was once accessible via multiple narrow routes. Counting the steps reveals a simple, often-missed number that helps 'CRACK' the trail." },
+            3: { name: "History on the Steps", description: "Across the river from the church, find the steps with historical information. How many people were removed from the slums in 1937?", answer: '637', hint: "The number you are looking for is three digits long and is linked to the year 1937. The phrase is '637 people...' Look at the information panel near the steps.", fact: "In 1937, the Hitchin Urban District Council began a major effort to re-house local residents from overcrowded slums, demonstrating the town's commitment to social 'WELFARE'." },
+            4: { name: "Market Mysteries", description: "At the Rose & Crown sign in the Market Place, how many **crowns** can you count?", answer: '2', hint: "Look carefully at the physical sign hanging above the street; the number is less than three.", fact: "Hitchin Market has been running for over 500 years! The number of crowns on the sign offers a unique 'KEY' to town history." },
+            5: { name: "The Bread and the Bell", description: "At The Sun Inn, find the two main years on the plaque (1575 and 1770). Subtract the second year from the first year. (Answer is the three-digit difference, e.g., '195').", answer: '-195', hint: "The calculation is 1575 minus 1770. The answer is a negative number.", fact: "The Sun Inn is one of Hitchin's oldest inns. The subtraction of the years reflects the passage of 'TIME' and its continued use as a coaching stop." },
+            6: { name: "The School That Taught a Nation", description: "On the blue plaque at the British Schools Museum, add the **two years** mentioned (1854 and 1899) together. (Answer is the four-digit total).", answer: '3753', hint: "The calculation is 1854 plus 1899. The answer is '3753'.", fact: "The British Schools Museum is home to one of the few surviving 'monitorial' schoolrooms. The sum of the years provides a 'MEASURE' of its historical significance." },
+            7: { name: "The Priory Puzzle", description: "At Hitchin Priory, peer inside and find the plaque/information listing the two main families associated with the Priory's history. List the **first names** of the two key family members mentioned. (Answer format: NAME1/NAME2).", answer: 'DELME/RADCLIFFE', hint: "Look through the gate or fence. The two names are Delmé and Radcliffe, look for the first names of the family members mentioned.", fact: "Hitchin Priory was originally a Carmelite Friary. It was converted to a private house after the Dissolution, and was later owned by the 'DELME' and 'RADCLIFFE' families." },
+            8: { name: "The Lost Translator", description: "Find the house on Tilehouse Street with a plaque and **three tuns** on it. Take the house **number** and multiply it by the number of **tuns**.", answer: '33', hint: "The house number is 11, and there are three tuns. Look for a plaque with two legs kicking.", fact: "The house with the Tuns is a historic building. The resulting number is a hidden 'SEEK' from the local past." },
         };
 
-        // --- DYNAMIC NAVIGATION INSTRUCTIONS ---
+        // --- DYNAMIC NAVIGATION INSTRUCTIONS (UPDATED) ---
         const TRAIL_NAVIGATION = {
-            1: { 2: "Walk across the bridge and proceed to the main gate of St Mary's Church.", 3: "Cross the bridge and head directly to the tower of St Mary's Church.", 4: "Head through the town to the Market Place and locate the pub sign.", 5: "Walk through the town centre to The Sun Inn and find the side street.", 6: "Go up to the main street, cross over, and walk west to the British Schools Museum.", 7: "Walk towards the western end of Tilehouse Street to the Priory Gates.", 8: "Walk up Tilehouse Street to find the relevant historical plaque." },
-            2: { 1: "Exit the churchyard, cross the road, and head toward the River Hiz area.", 3: "Walk toward the main church tower at the base of the church.", 4: "Exit the churchyard and walk across to the Market Place, finding the pub sign.", 5: "Walk around the Market Place to The Sun Inn and find the side street.", 6: "Head to the main road and walk west to the British Schools Museum.", 7: "Walk west down Tilehouse Street to the Priory Gates.", 8: "Walk up Tilehouse Street to find the relevant historical plaque." },
-            3: { 1: "Exit the church grounds and walk toward the River Hiz area.", 2: "Walk to the main church gate entrance.", 4: "Exit the churchyard and head directly to the Market Place pub sign.", 5: "Walk around the Market Place to The Sun Inn and find the side street.", 6: "Head to the main road and walk west to the British Schools Museum.", 7: "Walk west down Tilehouse Street to the Priory Gates.", 8: "Walk up Tilehouse Street to find the relevant historical plaque." },
-            4: { 1: "Walk toward the river and locate the 'Quiet Recreation' plaque.", 2: "Head to St Mary's Church and locate the small stone near the gate.", 3: "Head to St Mary's Church and locate the stone with the oldest date near the tower.", 5: "Walk around the Market Place to The Sun Inn and find the side street.", 6: "Walk west along the main road toward the British Schools Museum.", 7: "Walk to Tilehouse Street and head west to the Priory Gates.", 8: "Walk to Tilehouse Street and locate the blue historical plaque." },
-            5: { 1: "Walk back through the town centre toward the river and locate the 'Quiet Recreation' plaque.", 2: "Head to St Mary's Church and locate the small stone near the gate.", 3: "Head to St Mary's Church and locate the stone with the oldest date near the tower.", 4: "Walk back to the centre of the Market Place and locate the pub sign.", 6: "Walk west down the main road to the British Schools Museum.", 7: "Walk to the end of Tilehouse Street to the Priory Gates.", 8: "Walk along Tilehouse Street to locate the blue historical plaque." },
-            6: { 1: "Walk through the town centre to the river area and find the 'Quiet Recreation' plaque.", 2: "Walk east along the main road to St Mary's Church gate.", 3: "Walk east along the main road to St Mary's Church tower.", 4: "Walk east along the main road to the Market Place pub sign.", 5: "Walk east along the main road and find the side street for The Sun Inn.", 7: "Walk to the end of Tilehouse Street to the Priory Gates.", 8: "Walk onto Tilehouse Street and locate the blue historical plaque." },
-            7: { 1: "Walk back through the town centre to the river area.", 2: "Walk along Tilehouse Street and continue to St Mary's Church gate.", 3: "Walk along Tilehouse Street and continue to St Mary's Church tower.", 4: "Walk to the Market Place pub sign.", 5: "Walk to The Sun Inn side street.", 6: "Walk to the main road and locate the British Schools Museum.", 8: "Walk along Tilehouse Street and locate the blue historical plaque." },
-            8: { 1: "Walk through the town centre to the river area.", 2: "Walk toward St Mary's Church gate.", 3: "Walk toward St Mary's Church tower.", 4: "Walk to the Market Place pub sign.", 5: "Walk to The Sun Inn side street.", 6: "Walk to the main road and locate the British Schools Museum.", 7: "Continue along Tilehouse Street to the Priory Gates." },
+            1: { 2: "Walk across the bridge and proceed to the church path closest to the river.", 3: "Cross the bridge and head directly to the information panel by the steps.", 4: "Head through the town to the Market Place and locate the pub sign.", 5: "Walk through the town centre to The Sun Inn and find the side street.", 6: "Go up to the main street, cross over, and walk west to the British Schools Museum.", 7: "Walk towards the western end of Tilehouse Street to the Priory Gates.", 8: "Walk up Tilehouse Street to find the house with the Tuns plaque." },
+            2: { 1: "Exit the churchyard, cross the road, and head toward the River Hiz area to find the plaque.", 3: "Exit the churchyard and walk across the river to the steps with the historical panel.", 4: "Exit the churchyard and walk across to the Market Place, finding the pub sign.", 5: "Walk around the Market Place to The Sun Inn and find the side street.", 6: "Head to the main road and walk west to the British Schools Museum.", 7: "Walk west down Tilehouse Street to the Priory Gates.", 8: "Walk up Tilehouse Street to find the house with the Tuns plaque." },
+            3: { 1: "Exit the steps area and walk toward the River Hiz plaque.", 2: "Cross the river and walk to the church path closest to the water.", 4: "Walk into the Market Place and locate the pub sign.", 5: "Walk around the Market Place to The Sun Inn and find the side street.", 6: "Head to the main road and walk west to the British Schools Museum.", 7: "Walk west down Tilehouse Street to the Priory Gates.", 8: "Walk up Tilehouse Street to find the house with the Tuns plaque." },
+            4: { 1: "Walk toward the river and locate the 'Quiet Recreation' plaque.", 2: "Head to St Mary's Church and locate the small stone near the water entrance.", 3: "Head to the river, cross over, and find the steps with the information panel.", 5: "Walk around the Market Place to The Sun Inn and find the side street.", 6: "Walk west along the main road toward the British Schools Museum.", 7: "Walk to Tilehouse Street and head west to the Priory Gates.", 8: "Walk to Tilehouse Street and locate the house with the Tuns plaque." },
+            5: { 1: "Walk back through the town centre toward the river and locate the 'Quiet Recreation' plaque.", 2: "Head to St Mary's Church and locate the church entrance closest to the water.", 3: "Walk toward the river and find the steps with the information panel.", 4: "Walk back to the centre of the Market Place and locate the pub sign.", 6: "Walk west down the main road to the British Schools Museum.", 7: "Walk to the end of Tilehouse Street to the Priory Gates.", 8: "Walk along Tilehouse Street to find the house with the Tuns plaque." },
+            6: { 1: "Walk through the town centre to the river area and find the 'Quiet Recreation' plaque.", 2: "Walk east along the main road to St Mary's Church water entrance.", 3: "Walk east along the main road to the steps across the river from the church.", 4: "Walk east along the main road to the Market Place pub sign.", 5: "Walk east along the main road and find the side street for The Sun Inn.", 7: "Walk to the end of Tilehouse Street to the Priory Gates.", 8: "Walk onto Tilehouse Street and locate the house with the Tuns plaque." },
+            7: { 1: "Walk back through the town centre to the river area.", 2: "Walk along Tilehouse Street and continue to St Mary's Church water entrance.", 3: "Walk along Tilehouse Street and continue to the steps across the river from the church.", 4: "Walk to the Market Place pub sign.", 5: "Walk to The Sun Inn side street.", 6: "Walk to the main road and locate the British Schools Museum.", 8: "Walk along Tilehouse Street and locate the house with the Tuns plaque." },
+            8: { 1: "Walk through the town centre to the river area.", 2: "Walk toward St Mary's Church water entrance.", 3: "Walk toward the steps across the river from the church.", 4: "Walk to the Market Place pub sign.", 5: "Walk to The Sun Inn side street.", 6: "Walk to the main road and locate the British Schools Museum.", 7: "Continue along Tilehouse Street to the Priory Gates." },
             'final': "Navigate to the designated final meeting point."
         };
 
         const TRAIL_FINAL = "THE PAST BELONGS TO THOSE WHO SEEK IT";
-        const TRAIL_FINAL_CLUE = { name: "Final Phrase", description: "Combine the highlighted words from all 8 solved clues to crack the full phrase.", answer: TRAIL_FINAL, hint: "The first highlighted word is 'PAST' and the second is 'SEEK'.", attempts: 0 };
+        const TRAIL_FINAL_CLUE = { name: "Final Phrase", description: "Combine the highlighted words from all 8 solved clues to crack the full phrase.", answer: TRAIL_FINAL, hint: "The sequence is: PAST, CRACK, WELFARE, KEY, TIME, MEASURE, DELME, SEEK.", attempts: 0 };
         
         const TRAILS_ORDER = {
             'A': [1, 5, 2, 3, 6, 7, 4, 8], 
@@ -568,15 +568,31 @@
             const isBypass = normalizedInput === BYPASS_KEY;
             let isCorrect = isBypass || (normalizedInput === normalizedCorrect); 
 
-            // Special handling for flexible answers
+            // --- Special handling for flexible answers ---
             if (clueNumber === 7) {
-                if (normalizedInput.includes(normalizeAnswer('1317')) && normalizedInput.includes(normalizeAnswer('RADCLIFFE'))) {
+                // Allows DELME/RADCLIFFE or RADCLIFFE/DELME
+                const val1 = normalizeAnswer('DELME');
+                const val2 = normalizeAnswer('RADCLIFFE');
+                
+                const inputParts = normalizedInput.split('/').map(p => p.trim());
+                if (
+                    (inputParts.includes(val1) && inputParts.includes(val2)) ||
+                    (normalizedInput.includes(val1) && normalizedInput.includes(val2))
+                ) {
                     isCorrect = true;
                 }
             }
-            if (clueNumber === 3 && (normalizedInput === normalizeAnswer('15TH CENTURY') || normalizedInput === normalizedCorrect)) {
+            
+            // Allow numbers as strings for simple numerical answers (Clues 2, 4, 8)
+            if (['2', '4', '8'].includes(String(clueNumber)) && !isNaN(normalizedInput) && normalizedInput === normalizedCorrect) {
                  isCorrect = true;
             }
+            
+            // Allow numbers as strings for simple numerical answers (Clues 1, 3, 5, 6)
+             if (['1', '3', '5', '6'].includes(String(clueNumber)) && normalizedInput === normalizedCorrect) {
+                 isCorrect = true;
+            }
+
 
             if (isCorrect) {
                 APP_STATE.answers[clueNumber] = userInput; 
@@ -828,7 +844,7 @@
                     <p class="text-sm text-gray-600 mb-4">Starting Location: <strong>${startLocation}</strong></p>
 
                     <button onclick="window.showMapModal()" class="text-sm text-blue-600 hover:text-blue-800 font-semibold flex items-center justify-center mb-4">
-                        <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.828 0l-4.243-4.243m10.606 0a9 9 0 11-4.95-4.95m4.95 4.95L12 10.9a1.998 1.998 0 012.828 0l4.243 4.243"></path></svg>
+                        <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/24/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.828 0l-4.243-4.243m10.606 0a9 9 0 11-4.95-4.95m4.95 4.95L12 10.9a1.998 1.998 0 012.828 0l4.243 4.243"></path></svg>
                         Open Town Map
                     </button>
 
@@ -1006,7 +1022,7 @@
                     
                     <h3 class="text-lg font-bold text-gray-800 mt-6 mb-3">Submit Your Results</h3>
                     <a href="${emailLink}" class="w-full inline-block bg-indigo-600 text-white font-bold py-3 px-4 rounded-lg hover:bg-indigo-700 check-btn transition duration-150 shadow-md">
-                        <svg class="w-5 h-5 inline mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8m-2 4v4a2 2 0 01-2 2H7a2 2 0 01-2-2v-4"></path></svg>
+                        <svg class="w-5 h-5 inline mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/24/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8m-2 4v4a2 2 0 01-2 2H7a2 2 0 01-2-2v-4"></path></svg>
                         Email Results to Scout Leader
                     </a>
                     <p class="mt-4 text-xs text-gray-500">This will open your device's email app with the results pre-filled.</p>
