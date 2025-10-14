@@ -13,13 +13,20 @@
             touch-action: manipulation;
             padding-top: 10rem; 
         }
-        .input-correct { border-color: #10b981; background-color: #d1fae5; }
-        .clue-solved { background-color: #ecfdf5; }
-        .skipped-input { border-color: #f97316; background-color: #fff7ed; color: #f97316; font-weight: bold; }
-        .check-btn { transition: background-color 0.15s; }
-        .hint-content { display: none; }
-        .hint-revealed .hint-content { display: block; }
-        .modal { transition: opacity 0.3s ease-in-out; }
+        .input-correct { border-color: #10b981; background-color: #d1fae5;
+        }
+        .clue-solved { background-color: #ecfdf5;
+        }
+        .skipped-input { border-color: #f97316; background-color: #fff7ed; color: #f97316; font-weight: bold;
+        }
+        .check-btn { transition: background-color 0.15s;
+        }
+        .hint-content { display: none;
+        }
+        .hint-revealed .hint-content { display: block;
+        }
+        .modal { transition: opacity 0.3s ease-in-out;
+        }
 
         /* Fixed Header Style */
         #fixed-header {
@@ -28,9 +35,9 @@
             left: 0;
             right: 0;
             z-index: 1000;
-            background-color: #f0f4f8; 
+            background-color: #f0f4f8;
             box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.1);
-            padding: 1rem 0; 
+            padding: 1rem 0;
         }
 
         /* Confetti Effect CSS */
@@ -43,8 +50,10 @@
             animation: fall 3s ease-in forwards;
         }
         @keyframes fall {
-            0% { transform: translateY(0) rotate(0); opacity: 1; }
-            100% { transform: translateY(100vh) rotate(1080deg); opacity: 0; }
+            0% { transform: translateY(0) rotate(0);
+            opacity: 1; }
+            100% { transform: translateY(100vh) rotate(1080deg);
+            opacity: 0; }
         }
     </style>
 </head>
@@ -55,32 +64,27 @@
             
             <button 
                 id="home-nav-button"
-                onclick="window.APP_STATE.view='home'; pauseTimer(); window.render();" 
+                onclick="window.APP_STATE.view='home'; pauseTimer(); window.render();"
                 class="absolute top-2 left-4 md:left-6 text-indigo-600 hover:text-indigo-800 font-semibold flex items-center hidden"
             >
                 <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path></svg>
                 Back to Home
             </button>
             
-             <header class="text-center mb-4 pt-6">
+    
+            <header class="text-center mb-4 pt-6">
                 <h1 class="text-3xl font-extrabold text-indigo-800 tracking-tight">
                     <span class="text-yellow-600">🕵️</span> <strong>Hitchin History Detectives</strong>
                 </h1>
                 <p class="text-lg text-gray-600 mt-1">Scout Trail - Town Centre Mission</p>
+    
             </header>
 
             <div id="timer-display" class="text-center p-3 bg-indigo-500 text-white rounded-xl shadow-lg hidden">
-                <div class="flex items-center justify-between">
-                    <div>
-                        <span class="text-sm font-medium uppercase opacity-80">Mission Time:</span>
-                        <span id="timer-value" class="text-2xl font-extrabold ml-2">00:00:00</span>
-                    </div>
-                    <button id="map-button" onclick="window.showMapModal()" class="flex items-center text-white text-sm font-semibold opacity-80 hover:opacity-100 hidden">
-                        <svg class="w-5 h-5 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.828 0l-4.243-4.243m10.606 0a9 9 0 11-4.95-4.95m4.95 4.95L12 10.9a1.998 1.998 0 012.828 0l4.243 4.243"></path></svg>
-                        Map
-                    </button>
-                </div>
+                <span class="text-sm font-medium uppercase opacity-80">Mission Time:</span>
+                <span id="timer-value" class="text-2xl font-extrabold ml-2">00:00:00</span>
                 <span id="penalty-display" class="text-sm block mt-1 opacity-70 italic"></span>
+         
             </div>
         </div>
     </div>
@@ -92,31 +96,37 @@
         <div id="main-view" class="bg-white p-4 sm:p-6 rounded-xl shadow-lg">
             </div>
 
-        <div id="message-box" class="fixed bottom-0 left-0 right-0 p-4 transform translate-y-full transition-transform duration-300 ease-out z-50">
+        <div id="message-box" class="fixed bottom-0 left-0 right-0 p-4 transform translate-y-full transition-transform duration-300 
+ease-out z-50">
             <div id="message-content" class="bg-indigo-600 text-white text-center py-3 px-4 rounded-xl shadow-2xl font-semibold">
                 </div>
         </div>
         
         <div id="password-overlay" class="fixed inset-0 bg-gray-900 bg-opacity-75 hidden flex items-center justify-center p-4 z-50">
              <div class="bg-white p-6 rounded-lg shadow-xl w-full max-w-sm">
+        
                 <p class="text-lg font-bold text-red-700 mb-4">Confirm Reset</p>
                 <p class="text-sm text-gray-600 mb-3">To wipe all mission progress, please enter the administrator password:</p>
                 <input type="password" id="reset-password-input" placeholder="Enter password" class="w-full p-2 border border-gray-300 rounded-lg mb-4 focus:ring-red-500 focus:border-red-500">
                 <div class="flex justify-end space-x-3">
+            
                     <button onclick="window.hideResetConfirmation()" class="text-sm font-semibold text-gray-700 py-2 px-4 rounded-lg hover:bg-gray-100">Cancel</button>
                     <button onclick="window.confirmReset()" class="text-sm font-bold text-white bg-red-600 py-2 px-4 rounded-lg hover:bg-red-700">Confirm Reset</button>
                 </div>
             </div>
         </div>
         
-        <div id="review-modal" class="modal fixed inset-0 bg-gray-900 bg-opacity-75 hidden flex items-center justify-center p-4 z-[1100] opacity-0">
+        <div id="review-modal" 
+class="modal fixed inset-0 bg-gray-900 bg-opacity-75 hidden flex items-center justify-center p-4 z-[1100] opacity-0">
             <div id="review-modal-content" class="bg-white p-4 rounded-lg shadow-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto transform scale-95 transition-transform">
                 <div class="flex justify-between items-center pb-3 border-b border-gray-200 sticky top-0 bg-white z-10">
                     <h2 class="text-xl font-bold text-gray-800">Review Clue Answers</h2>
+              
                     <button onclick="window.hideReviewModal()" class="text-gray-500 hover:text-gray-700">
                         <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/24/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
                     </button>
                 </div>
+              
                 <div id="review-clues-container" class="mt-4 space-y-4">
                     </div>
             </div>
@@ -124,13 +134,16 @@
         
         <div id="fact-modal" class="modal fixed inset-0 bg-gray-900 bg-opacity-75 hidden flex items-center justify-center p-4 z-[1500] opacity-0">
             <div id="fact-modal-content" class="bg-white p-6 rounded-lg shadow-2xl w-full max-w-sm transform scale-95 transition-transform">
+    
                 <div class="text-center">
                     <svg class="w-12 h-12 text-yellow-500 mx-auto mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/24/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
                     <h3 class="text-xl font-bold text-indigo-700 mb-3">Hitchin History Fact!</h3>
+             
                     <p id="fact-content" class="text-gray-700 mb-6 italic text-sm"></p>
                     <button onclick="window.hideFactModal()" class="w-full bg-indigo-600 text-white font-bold py-2 px-4 rounded-lg hover:bg-indigo-700">
                         Continue to Next Clue
                     </button>
+            
                 </div>
             </div>
         </div>
@@ -138,18 +151,21 @@
         <div id="map-modal" class="modal fixed inset-0 bg-gray-900 bg-opacity-75 hidden flex items-center justify-center p-4 z-[1200] opacity-0">
             <div id="map-modal-content" class="bg-white p-4 rounded-lg shadow-2xl w-full max-w-3xl h-full max-h-[90vh] transform scale-95 transition-transform">
                 <div class="flex justify-between items-center pb-3 border-b border-gray-200 sticky top-0 bg-white z-10">
+     
                     <h2 class="text-xl font-bold text-gray-800">Hitchin Town Map</h2>
                     <button onclick="window.hideMapModal()" class="text-gray-500 hover:text-gray-700">
                         <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/24/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                
                     </button>
                 </div>
                 <iframe 
                     id="map-iframe"
                     src="https://www.google.com/maps/d/embed?mid=1McQ53Ut5y9ifdUm-PXi-N5atXChv2ek&hl=en&ehbc=2E312F" 
                     width="100%" 
+ 
                     height="90%" 
-                    style="border:0;" 
-                    allowfullscreen="" 
+                    style="border:0;"
+allowfullscreen="" 
                     loading="lazy" 
                     referrerpolicy="no-referrer-when-downgrade"
                 ></iframe>
@@ -161,201 +177,213 @@
 
     <script>
         
-        // --- GLOBAL SETUP & STATE ---
+      
+// --- GLOBAL SETUP & STATE ---
 
         const RESULTS_EMAIL = 'nathan.h@icklefordscouts.org';
-        const BYPASS_KEY = 'NPH'; 
+const BYPASS_KEY = 'NPH'; 
         const RESET_PASSWORD = 'scouts';
         const HINT_PENALTY = 60; 
-        const SKIP_PENALTY = 300; 
-
-        // YOUR GOOGLE SHEETS URL FOR REAL-TIME TRACKING
-        const SHEETS_URL = 'https://script.google.com/macros/s/AKfycbzCTiWkl2G-QMynTJU_9Zmpu7Pti3xF-8dsRkdZoCqgX21rDZtzqo-YLu9xKtD-hjVFVA/exec';
-
-        const TEAM_ROUTES = {
+        const SKIP_PENALTY = 300;
+// YOUR GOOGLE SHEETS URL FOR REAL-TIME TRACKING
+        const SHEETS_URL = 'https://script.google.com/macros/s/AKfycbzSGLleuYLWtoZ0UYbYw-YXlKKxlYg1SD0s2ngp6kOEAsjjyRfaIiH8bRnNz_iEfVVCvA/exec';
+const TEAM_ROUTES = {
             '🦅 Eagles': 'A',
             '🐍 Cobras': 'B',
             '🐺 Wolves': 'C',
             '🦌 Stags': 'D'
         };
-
-        const APP_STATE = {
-            view: localStorage.getItem('hitchinTrail') ? 'trail' : 'home', 
-            currentTrail: localStorage.getItem('hitchinTrail') || null, 
-            startTime: localStorage.getItem('hitchinTrailStartTime') ? parseInt(localStorage.getItem('hitchinTrailStartTime')) : null,
-            endTime: localStorage.getItem('hitchinTrailEndTime') ? parseInt(localStorage.getItem('hitchinTrailEndTime')) : null, 
+const APP_STATE = {
+            view: localStorage.getItem('hitchinTrail') ?
+'trail' : 'home', 
+            currentTrail: localStorage.getItem('hitchinTrail') ||
+null, 
+            startTime: localStorage.getItem('hitchinTrailStartTime') ?
+parseInt(localStorage.getItem('hitchinTrailStartTime')) : null,
+            endTime: localStorage.getItem('hitchinTrailEndTime') ?
+parseInt(localStorage.getItem('hitchinTrailEndTime')) : null, 
             timerInterval: null,
-            answers: JSON.parse(localStorage.getItem('hitchinTrailAnswers')) || {},
-            solvedBySkip: JSON.parse(localStorage.getItem('hitchinTrailSolvedBySkip')) || {}, 
-            attempts: JSON.parse(localStorage.getItem('hitchinTrailAttempts')) || {}, 
-            hintsUsed: JSON.parse(localStorage.getItem('hitchinTrailHintsUsed')) || {}, 
-            skipsUsed: JSON.parse(localStorage.getItem('hitchinTrailSkipsUsed')) || {}, 
-            penaltySeconds: parseInt(localStorage.getItem('hitchinTrailPenaltySeconds')) || 0, 
-            teamName: localStorage.getItem('hitchinTeamName') || '', 
+            answers: JSON.parse(localStorage.getItem('hitchinTrailAnswers')) ||
+{},
+            solvedBySkip: JSON.parse(localStorage.getItem('hitchinTrailSolvedBySkip')) ||
+{}, 
+            attempts: JSON.parse(localStorage.getItem('hitchinTrailAttempts')) ||
+{}, 
+            hintsUsed: JSON.parse(localStorage.getItem('hitchinTrailHintsUsed')) ||
+{}, 
+            skipsUsed: JSON.parse(localStorage.getItem('hitchinTrailSkipsUsed')) ||
+{}, 
+            penaltySeconds: parseInt(localStorage.getItem('hitchinTrailPenaltySeconds')) ||
+0, 
+            teamName: localStorage.getItem('hitchinTeamName') ||
+'', 
             isPausedForFact: false, 
         };
-
-        const initApp = () => {
+const initApp = () => {
             console.log("App Initialized (Local Mode).");
-            if (APP_STATE.currentTrail && allCluesFinished() && !APP_STATE.endTime) {
+if (APP_STATE.currentTrail && allCluesFinished() && !APP_STATE.endTime) {
                  APP_STATE.view = 'final';
-            } else if (!APP_STATE.currentTrail) {
+} else if (!APP_STATE.currentTrail) {
                 APP_STATE.view = 'home';
-            }
+}
             render();
         };
-        
-
-        // --- TRAIL DATA (UPDATED) ---
+// --- TRAIL DATA (UPDATED) ---
         
         const TRAIL_CLUES = {
-            1: { name: "A Place of Quiet Recreation", description: "Find the stone plaque near the riverside. What **year** did this place of 'quiet recreation' open?", answer: '1931', hint: "The year is in the early 20th century. Look closely at the small plaque near the water's edge, it's a four-digit number.", fact: "The area around the River Hiz has been central to Hitchin for centuries. The formal dedication of this space provides a 'PAST' glimpse into town planning." },
-            2: { name: "The Watery Church Entrance", description: "Find the path leading to the church closest to the river. How many **steps** do you have to walk **under** to enter the churchyard?", answer: '3', hint: "Look for the archway or steps that cross over the path, close to the water and the bridge.", fact: "The ancient churchyard of St Mary's was once accessible via multiple narrow routes. Counting the steps reveals a simple, often-missed number that helps 'CRACK' the trail." },
-            3: { name: "History on the Steps", description: "Across the river from the church, find the steps with historical information. How many people were removed from the slums in 1937?", answer: '637', hint: "The number you are looking for is three digits long and is linked to the year 1937. The phrase is '637 people...' Look at the information panel near the steps.", fact: "In 1937, the Hitchin Urban District Council began a major effort to re-house local residents from overcrowded slums, demonstrating the town's commitment to social 'WELFARE'." },
-            4: { name: "Market Mysteries", description: "At the Rose & Crown sign in the Market Place, how many **crowns** can you count?", answer: '2', hint: "Look carefully at the physical sign hanging above the street; the number is less than three.", fact: "Hitchin Market has been running for over 500 years! The number of crowns on the sign offers a unique 'KEY' to town history." },
-            5: { name: "The Bread and the Bell", description: "At The Sun Inn, find the two main years on the plaque (1575 and 1770). Subtract the second year from the first year. (Answer is the three-digit difference, e.g., '195').", answer: '-195', hint: "The calculation is 1575 minus 1770. The answer is a negative number.", fact: "The Sun Inn is one of Hitchin's oldest inns. The subtraction of the years reflects the passage of 'TIME' and its continued use as a coaching stop." },
-            6: { name: "The School That Taught a Nation", description: "On the blue plaque at the British Schools Museum, add the **two years** mentioned (1854 and 1899) together. (Answer is the four-digit total).", answer: '3753', hint: "The calculation is 1854 plus 1899. The answer is '3753'.", fact: "The British Schools Museum is home to one of the few surviving 'monitorial' schoolrooms. The sum of the years provides a 'MEASURE' of its historical significance." },
-            7: { name: "The Priory Puzzle", description: "At Hitchin Priory, peer inside and find the plaque/information listing the two main families associated with the Priory's history. List the **first names** of the two key family members mentioned. (Answer format: NAME1/NAME2).", answer: 'DELME/RADCLIFFE', hint: "Look through the gate or fence. The two names are Delmé and Radcliffe, look for the first names of the family members mentioned.", fact: "Hitchin Priory was originally a Carmelite Friary. It was converted to a private house after the Dissolution, and was later owned by the 'DELME' and 'RADCLIFFE' families." },
-            8: { name: "The Lost Translator", description: "Find the house on Tilehouse Street with a plaque and **three tuns** on it. Take the house **number** and multiply it by the number of **tuns**.", answer: '33', hint: "The house number is 11, and there are three tuns. Look for a plaque with two legs kicking.", fact: "The house with the Tuns is a historic building. The resulting number is a hidden 'SEEK' from the local past." },
+            1: { name: "A Place of Quiet Recreation", description: "Find the stone plaque near the riverside. What <strong>year</strong> did this place of 'quiet recreation' open?", answer: '1931', hint: "The year is in the early 20th century. Look closely at the small plaque near the water's edge, it's a four-digit number.", fact: "The area around the River Hiz has been central to Hitchin for centuries. 
+The formal dedication of this space provides a 'PAST' glimpse into town planning."
+},
+            2: { name: "The Watery Church Entrance", description: "Find the path leading to the church closest to the river. How many <strong>steps</strong> do you have to walk <strong>under</strong> to enter the churchyard?", answer: '3', hint: "Look for the archway or steps that cross over the path, close to the water and the bridge.", fact: "The ancient churchyard of St Mary's was once accessible via multiple narrow routes. Counting the steps reveals a simple, often-missed number that helps 'CRACK' the trail."
+},
+            3: { name: "History on the Steps", description: "Across the river from the church, find the steps with historical information. How many people were removed from the slums in 1937?", answer: '637', hint: "The number you are looking for is three digits long and is linked to the year 1937. The phrase is '637 people...' Look at the information panel near the steps.", fact: "In 1937, the Hitchin Urban District Council began a major effort to re-house local residents from overcrowded slums, demonstrating the town's commitment to social 
+'WELFARE'." },
+            4: { name: "Market Mysteries", description: "At the Rose & Crown sign in the Market Place, how many <strong>crowns</strong> can you count?", answer: '2', hint: "Look carefully at the physical sign hanging above the street; the number is less than three.", fact: "Hitchin Market has been running for over 500 years! The number of crowns on the sign offers a unique 'KEY' to town history."
+},
+            5: { name: "The Bread and the Bell", description: "At The Sun Inn, find the two main years on the plaque (1575 and 1770). Subtract the second year from the first year. (Answer is the three-digit difference, e.g., '195').", answer: '-195', hint: "The calculation is 1575 minus 1770. The answer is a negative number.", fact: "The Sun Inn is one of Hitchin's oldest inns. The subtraction of the years reflects the passage of 'TIME' and its continued use as a coaching stop."
+},
+            6: { name: "The School That Taught a Nation", description: "On the blue plaque at the British Schools Museum, add the <strong>two years</strong> mentioned (1854 and 1899) together. (Answer is the four-digit total).", answer: '3753', hint: "The calculation is 1854 plus 1899. The answer is '3753'.", fact: "The British Schools Museum is home to one of the few surviving 'monitorial' schoolrooms. The sum of the years provides a 'MEASURE' of its historical significance."
+},
+            7: { name: "The Priory Puzzle", description: "At Hitchin Priory, peer inside and find the plaque/information listing the two main families associated with the Priory's history. List the <strong>first names</strong> of the two key family members mentioned. (Answer format: NAME1/NAME2).", answer: 'DELME/RADCLIFFE', hint: "Look through the gate or fence. The two names are Delmé and Radcliffe, look for the first names of the family members mentioned.", fact: "Hitchin Priory was originally a Carmelite Friary. It was converted to a private house after the Dissolution, and was later owned 
+by the 'DELME' and 'RADCLIFFE' families." },
+            8: { name: "The Lost Translator", description: "Find the house on Tilehouse Street with a plaque and <strong>three tuns</strong> on it. Take the house <strong>number</strong> and multiply it by the number of <strong>tuns</strong>.", answer: '33', hint: "The house number is 11, and there are three tuns. Look for a plaque with two legs kicking.", fact: "The house with the Tuns is a historic building. The resulting number is a hidden 'SEEK' from the local past."
+},
         };
 
         // --- DYNAMIC NAVIGATION INSTRUCTIONS (UPDATED) ---
         const TRAIL_NAVIGATION = {
-            1: { 2: "Walk across the bridge and proceed to the church path closest to the river.", 3: "Cross the bridge and head directly to the information panel by the steps.", 4: "Head through the town to the Market Place and locate the pub sign.", 5: "Walk through the town centre to The Sun Inn and find the side street.", 6: "Go up to the main street, cross over, and walk west to the British Schools Museum.", 7: "Walk towards the western end of Tilehouse Street to the Priory Gates.", 8: "Walk up Tilehouse Street to find the house with the Tuns plaque." },
-            2: { 1: "Exit the churchyard, cross the road, and head toward the River Hiz area to find the plaque.", 3: "Exit the churchyard and walk across the river to the steps with the historical panel.", 4: "Exit the churchyard and walk across to the Market Place, finding the pub sign.", 5: "Walk around the Market Place to The Sun Inn and find the side street.", 6: "Head to the main road and walk west to the British Schools Museum.", 7: "Walk west down Tilehouse Street to the Priory Gates.", 8: "Walk up Tilehouse Street to find the house with the Tuns plaque." },
-            3: { 1: "Exit the steps area and walk toward the River Hiz plaque.", 2: "Cross the river and walk to the church path closest to the water.", 4: "Walk into the Market Place and locate the pub sign.", 5: "Walk around the Market Place to The Sun Inn and find the side street.", 6: "Head to the main road and walk west to the British Schools Museum.", 7: "Walk west down Tilehouse Street to the Priory Gates.", 8: "Walk up Tilehouse Street to find the house with the Tuns plaque." },
-            4: { 1: "Walk toward the river and locate the 'Quiet Recreation' plaque.", 2: "Head to St Mary's Church and locate the small stone near the water entrance.", 3: "Head to the river, cross over, and find the steps with the information panel.", 5: "Walk around the Market Place to The Sun Inn and find the side street.", 6: "Walk west along the main road toward the British Schools Museum.", 7: "Walk to Tilehouse Street and head west to the Priory Gates.", 8: "Walk to Tilehouse Street and locate the house with the Tuns plaque." },
-            5: { 1: "Walk back through the town centre toward the river and locate the 'Quiet Recreation' plaque.", 2: "Head to St Mary's Church and locate the church entrance closest to the water.", 3: "Walk toward the river and find the steps with the information panel.", 4: "Walk back to the centre of the Market Place and locate the pub sign.", 6: "Walk west down the main road to the British Schools Museum.", 7: "Walk to the end of Tilehouse Street to the Priory Gates.", 8: "Walk along Tilehouse Street to find the house with the Tuns plaque." },
-            6: { 1: "Walk through the town centre to the river area and find the 'Quiet Recreation' plaque.", 2: "Walk east along the main road to St Mary's Church water entrance.", 3: "Walk east along the main road to the steps across the river from the church.", 4: "Walk east along the main road to the Market Place pub sign.", 5: "Walk east along the main road and find the side street for The Sun Inn.", 7: "Walk to the end of Tilehouse Street to the Priory Gates.", 8: "Walk onto Tilehouse Street and locate the house with the Tuns plaque." },
-            7: { 1: "Walk back through the town centre to the river area.", 2: "Walk along Tilehouse Street and continue to St Mary's Church water entrance.", 3: "Walk along Tilehouse Street and continue to the steps across the river from the church.", 4: "Walk to the Market Place pub sign.", 5: "Walk to The Sun Inn side street.", 6: "Walk to the main road and locate the British Schools Museum.", 8: "Walk along Tilehouse Street and locate the house with the Tuns plaque." },
-            8: { 1: "Walk through the town centre to the river area.", 2: "Walk toward St Mary's Church water entrance.", 3: "Walk toward the steps across the river from the church.", 4: "Walk to the Market Place pub sign.", 5: "Walk to The Sun Inn side street.", 6: "Walk to the main road and locate the British Schools Museum.", 7: "Continue along Tilehouse Street to the Priory Gates." },
+            1: { 2: "Walk across the bridge and proceed to the church path closest to the river.", 3: "Cross the bridge and head directly to the information panel by the steps.", 4: "Head through the town to the Market Place and locate the pub sign.", 5: "Walk through the town centre to The Sun Inn and find the side street.", 6: "Go 
+up to the main street, cross over, and walk west to the British Schools Museum.", 7: "Walk towards the western end of Tilehouse Street to the Priory Gates.", 8: "Walk up Tilehouse Street to find the house with the Tuns plaque."
+},
+            2: { 1: "Exit the churchyard, cross the road, and head toward the River Hiz area to find the plaque.", 3: "Exit the churchyard and walk across the river to the steps with the historical panel.", 4: "Exit the churchyard and walk across to the Market Place, finding the pub sign.", 5: "Walk around the Market Place to The Sun Inn and find the side street.", 6: "Head to the main road and walk west to the British Schools Museum.", 7: "Walk west down Tilehouse Street to the 
+Priory Gates.", 8: "Walk up Tilehouse Street to find the house with the Tuns plaque."
+},
+            3: { 1: "Exit the steps area and walk toward the River Hiz plaque.", 2: "Cross the river and walk to the church path closest to the water.", 4: "Walk into the Market Place and locate the pub sign.", 5: "Walk around the Market Place to The Sun Inn and find the side street.", 6: "Head to the main road and walk west to the British Schools Museum.", 7: "Walk west down Tilehouse Street to the Priory Gates.", 8: "Walk up Tilehouse Street to find the house with 
+the Tuns plaque." },
+            4: { 1: "Walk toward the river and locate the 'Quiet Recreation' plaque.", 2: "Head to St Mary's Church and locate the small stone near the water entrance.", 3: "Head to the river, cross over, and find the steps with the information panel.", 5: "Walk around the Market Place to The Sun Inn and find the side street.", 6: "Walk west along the main road toward the British Schools Museum.", 7: "Walk to Tilehouse Street and head west to the Priory Gates.", 8: "Walk to 
+Tilehouse Street and locate the house with the Tuns plaque."
+},
+            5: { 1: "Walk back through the town centre toward the river and locate the 'Quiet Recreation' plaque.", 2: "Head to St Mary's Church and locate the church entrance closest to the water.", 3: "Walk toward the river and find the steps with the information panel.", 4: "Walk back to the centre of the Market Place and locate the pub sign.", 6: "Walk west down the main road to the British Schools Museum.", 7: "Walk to the end of Tilehouse Street to the Priory Gates.", 8: "Walk along 
+Tilehouse Street to find the house with the Tuns plaque."
+},
+            6: { 1: "Walk through the town centre to the river area and find the 'Quiet Recreation' plaque.", 2: "Walk east along the main road to St Mary's Church water entrance.", 3: "Walk east along the main road to the steps across the river from the church.", 4: "Walk east along the main road to the Market Place pub sign.", 5: "Walk east along the main road and find the side street for The Sun Inn.", 7: "Walk to the end of Tilehouse Street to the Priory Gates.", 
+8: "Walk onto Tilehouse Street and locate the house with the Tuns plaque."
+},
+            7: { 1: "Walk back through the town centre to the river area.", 2: "Walk along Tilehouse Street and continue to St Mary's Church water entrance.", 3: "Walk along Tilehouse Street and continue to the steps across the river from the church.", 4: "Walk to the Market Place pub sign.", 5: "Walk to The Sun Inn side street.", 6: "Walk to the main road and locate the British Schools Museum.", 8: "Walk along Tilehouse Street and locate the house with the Tuns plaque."
+},
+            8: { 1: "Walk through the town centre to the river area.", 2: "Walk toward St Mary's Church water entrance.", 3: "Walk toward the steps across the river from the church.", 4: "Walk to the Market Place pub sign.", 5: "Walk to The Sun Inn side street.", 6: "Walk to the main road and locate the British Schools Museum.", 7: "Continue along Tilehouse Street to the Priory Gates."
+},
             'final': "Navigate to the designated final meeting point."
-        };
+};
 
         const TRAIL_FINAL = "THE PAST BELONGS TO THOSE WHO SEEK IT";
-        const TRAIL_FINAL_CLUE = { name: "Final Phrase", description: "Combine the highlighted words from all 8 solved clues to crack the full phrase.", answer: TRAIL_FINAL, hint: "The sequence is: PAST, CRACK, WELFARE, KEY, TIME, MEASURE, DELME, SEEK.", attempts: 0 };
-        
-        const TRAILS_ORDER = {
+const TRAIL_FINAL_CLUE = { name: "Final Phrase", description: "Combine the highlighted words from all 8 solved clues to crack the full phrase.", answer: TRAIL_FINAL, hint: "The sequence is: PAST, CRACK, WELFARE, KEY, TIME, MEASURE, DELME, SEEK.", attempts: 0 };
+const TRAILS_ORDER = {
             'A': [1, 5, 2, 3, 6, 7, 4, 8], 
             'B': [4, 5, 6, 7, 8, 1, 2, 3],
             'C': [6, 7, 8, 1, 3, 4, 5, 2],
             'D': [7, 8, 1, 5, 2, 6, 3, 4],
         };
-
-        const START_LOCATIONS = {
+const START_LOCATIONS = {
             'A': 'River Hiz (A Place of Quiet Recreation)',
             'B': 'Market Place (Rose & Crown)',
             'C': 'British Schools Museum',
             'D': 'Hitchin Priory'
         };
-
-
-        // --- TIMER & UTILITY FUNCTIONS ---
+// --- TIMER & UTILITY FUNCTIONS ---
 
         const formatTime = (totalSeconds) => {
             const hours = Math.floor(totalSeconds / 3600);
-            const minutes = Math.floor((totalSeconds % 3600) / 60);
+const minutes = Math.floor((totalSeconds % 3600) / 60);
             const seconds = totalSeconds % 60;
-            const pad = (num) => num.toString().padStart(2, '0');
+const pad = (num) => num.toString().padStart(2, '0');
             return `${pad(hours)}:${pad(minutes)}:${pad(seconds)}`;
         };
-
-        const calculateElapsedSeconds = () => {
+const calculateElapsedSeconds = () => {
             if (!APP_STATE.startTime) return 0;
-            const end = APP_STATE.endTime || Date.now();
+const end = APP_STATE.endTime || Date.now();
             const elapsed = Math.floor((end - APP_STATE.startTime) / 1000);
             return elapsed + APP_STATE.penaltySeconds; 
         };
-        
-        const calculateAverageTimePerClue = (totalSeconds) => {
+const calculateAverageTimePerClue = (totalSeconds) => {
             const totalClues = 8;
-            if (totalSeconds === 0 || totalClues === 0) return '00:00';
+if (totalSeconds === 0 || totalClues === 0) return '00:00';
             
             const avgSeconds = Math.round(totalSeconds / totalClues);
-            const minutes = Math.floor(avgSeconds / 60);
+const minutes = Math.floor(avgSeconds / 60);
             const seconds = avgSeconds % 60;
             
             const pad = (num) => num.toString().padStart(2, '0');
-            return `${pad(minutes)}:${pad(seconds)}`;
+return `${pad(minutes)}:${pad(seconds)}`;
         };
 
         const updateTimerDisplay = () => {
             const timerElement = document.getElementById('timer-value');
-            const displayElement = document.getElementById('timer-display');
+const displayElement = document.getElementById('timer-display');
             const penaltyElement = document.getElementById('penalty-display');
-            const mapButton = document.getElementById('map-button');
 
             if (!APP_STATE.startTime || APP_STATE.endTime) {
                 clearInterval(APP_STATE.timerInterval);
-                APP_STATE.timerInterval = null;
+APP_STATE.timerInterval = null;
                 if (!APP_STATE.startTime) {
                     displayElement.classList.add('hidden');
-                }
+}
                 const totalElapsed = calculateElapsedSeconds();
-                 if (APP_STATE.endTime) {
+if (APP_STATE.endTime) {
                     timerElement.textContent = formatTime(totalElapsed);
-                }
+}
 
                 if (APP_STATE.penaltySeconds > 0) {
                     penaltyElement.textContent = `(+${Math.round(APP_STATE.penaltySeconds / 60)} min penalty applied)`;
-                } else {
+} else {
                     penaltyElement.textContent = '';
-                }
-                mapButton.classList.add('hidden');
+}
                 return;
-            }
+}
 
             displayElement.classList.remove('hidden');
             const elapsedSeconds = calculateElapsedSeconds();
             timerElement.textContent = formatTime(elapsedSeconds);
-            if (APP_STATE.penaltySeconds > 0) {
+if (APP_STATE.penaltySeconds > 0) {
                 penaltyElement.textContent = `(+${Math.round(APP_STATE.penaltySeconds / 60)} min penalty)`;
-            } else {
+} else {
                 penaltyElement.textContent = '';
-            }
-
-            if(APP_STATE.view === 'trail') {
-                mapButton.classList.remove('hidden');
-            } else {
-                mapButton.classList.add('hidden');
-            }
+}
         };
 
         const startTimer = () => {
             if (APP_STATE.endTime || APP_STATE.timerInterval) return;
-
-            if (!APP_STATE.startTime) {
+if (!APP_STATE.startTime) {
                 APP_STATE.startTime = Date.now();
-                localStorage.setItem('hitchinTrailStartTime', APP_STATE.startTime);
+localStorage.setItem('hitchinTrailStartTime', APP_STATE.startTime);
             }
             
             APP_STATE.timerInterval = setInterval(updateTimerDisplay, 1000);
-            updateTimerDisplay();
+updateTimerDisplay();
         };
 
         const pauseTimer = () => {
             clearInterval(APP_STATE.timerInterval);
-            APP_STATE.timerInterval = null;
+APP_STATE.timerInterval = null;
         }
 
         const showMessage = (message, duration = 2000) => {
             const box = document.getElementById('message-box');
-            const content = document.getElementById('message-content');
+const content = document.getElementById('message-content');
             
             content.innerHTML = message.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
             
             box.classList.remove('translate-y-full');
             box.classList.add('translate-y-0');
-
-            setTimeout(() => {
+setTimeout(() => {
                 box.classList.remove('translate-y-0');
                 box.classList.add('translate-y-full');
             }, duration);
-        };
+};
 
         const saveState = () => {
             localStorage.setItem('hitchinTrailAnswers', JSON.stringify(APP_STATE.answers));
-            localStorage.setItem('hitchinTrailSolvedBySkip', JSON.stringify(APP_STATE.solvedBySkip)); 
+localStorage.setItem('hitchinTrailSolvedBySkip', JSON.stringify(APP_STATE.solvedBySkip)); 
             localStorage.setItem('hitchinTrailAttempts', JSON.stringify(APP_STATE.attempts)); 
             localStorage.setItem('hitchinTrailHintsUsed', JSON.stringify(APP_STATE.hintsUsed)); 
             localStorage.setItem('hitchinTrailSkipsUsed', JSON.stringify(APP_STATE.skipsUsed)); 
@@ -367,41 +395,41 @@
             
             render();
         };
-
-        const getClueDisplayState = (clueNumber) => {
-            const key = clueNumber === 'final' ? 'final' : clueNumber;
+const getClueDisplayState = (clueNumber) => {
+            const key = clueNumber === 'final' ?
+'final' : clueNumber;
             
             if (APP_STATE.answers[key] && (APP_STATE.solvedBySkip[key] === 0 || APP_STATE.solvedBySkip[key] === undefined)) {
                 return 'solved';
-            }
+}
             if (APP_STATE.answers[key] === 'SKIPPED' || APP_STATE.solvedBySkip[key] === 1) {
                 return 'skipped';
-            }
+}
             
             return 'unsolved';
-        };
+};
 
         const allCluesFinished = () => {
             const clueNumbers = Object.keys(TRAIL_CLUES).map(Number);
-            return clueNumbers.every(clueNum => {
+return clueNumbers.every(clueNum => {
                 const state = getClueDisplayState(clueNum);
                 return state === 'solved' || state === 'skipped';
             });
-        };
+};
         
         // --- REAL-TIME SHEETS INTEGRATION ---
         
         /**
          * Sends mission data updates to the Google Sheet via the Apps Script URL.
-         * @param {string|number} clueNum - The clue number (1-8 or 'final').
-         * @param {string} status - 'SOLVED', 'SKIPPED', 'HINT_USED', or 'FINAL_COMPLETE'.
-         * @param {string} answer - The user's answer or descriptive text (e.g., 'SKIPPED', 'HINT').
-         * @param {number} penaltyChange - The penalty in seconds applied (0, 60, or 300).
-         */
+ * @param {string|number} clueNum - The clue number (1-8 or 'final').
+ * @param {string} status - 'SOLVED', 'SKIPPED', 'HINT_USED', or 'FINAL_COMPLETE'.
+ * @param {string} answer - The user's answer or descriptive text (e.g., 'SKIPPED', 'HINT').
+ * @param {number} penaltyChange - The penalty in seconds applied (0, 60, or 300).
+ */
         const sendToSheets = async (clueNum, status, answer, penaltyChange) => {
             if (!APP_STATE.teamName) {
                 console.warn("Cannot send data: Team name not set.");
-                return;
+return;
             }
             
             const data = {
@@ -409,108 +437,104 @@
                 route: APP_STATE.currentTrail,
                 clue: clueNum,
                 status: status,
+    
                 answer_submitted: answer,
                 time_current: formatTime(calculateElapsedSeconds()),
                 penalty_change: penaltyChange,
                 total_penalty_seconds: APP_STATE.penaltySeconds,
                 timestamp: new Date().toISOString(),
-                mission_status: APP_STATE.endTime ? 'COMPLETE' : 'IN_PROGRESS'
+                mission_status: APP_STATE.endTime 
+? 'COMPLETE' : 'IN_PROGRESS'
             };
-
-            const formBody = Object.keys(data).map(key => 
+const formBody = Object.keys(data).map(key => 
                 encodeURIComponent(key) + '=' + encodeURIComponent(data[key])
             ).join('&');
-            
-            try {
+try {
                 const response = await fetch(SHEETS_URL, {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/x-www-form-urlencoded'
-                    },
+           
+},
                     body: formBody,
                     mode: 'no-cors' // Required for Google Apps Script execution
                 });
-                console.log(`Data for Clue ${clueNum} sent to Google Sheet.`);
+console.log(`Data for Clue ${clueNum} sent to Google Sheet.`);
             } catch (error) {
                 console.error("Failed to send data to Google Sheet:", error);
-                showMessage(`⚠️ Tracking error for Clue ${clueNum}. Check connection.`, 3000);
+showMessage(`⚠️ Tracking error for Clue ${clueNum}. Check connection.`, 3000);
             }
         };
-
-
-        // --- MODAL CONTROL FUNCTIONS ---
+// --- MODAL CONTROL FUNCTIONS ---
         
         const showModal = (id) => {
             const modal = document.getElementById(id);
-            modal.classList.remove('hidden');
+modal.classList.remove('hidden');
             setTimeout(() => {
                 modal.classList.add('opacity-100');
                 const content = document.getElementById(`${id}-content`) || modal.querySelector('div:first-child');
                 if (content) {
                     content.classList.remove('scale-95');
                     content.classList.add('scale-100');
+  
                 }
             }, 10);
-        };
+};
 
         const hideModal = (id) => {
             const modal = document.getElementById(id);
-            modal.classList.remove('opacity-100');
+modal.classList.remove('opacity-100');
             const content = document.getElementById(`${id}-content`) || modal.querySelector('div:first-child');
             if (content) {
                 content.classList.remove('scale-100');
-                content.classList.add('scale-95');
+content.classList.add('scale-95');
             }
             setTimeout(() => {
                 modal.classList.add('hidden');
             }, 300);
-        };
+};
         
         window.showResetConfirmation = () => showModal('password-overlay');
         window.hideResetConfirmation = () => { hideModal('password-overlay'); document.getElementById('reset-password-input').value = ''; };
-        window.showReviewModal = () => { renderReviewModalContent(); showModal('review-modal'); };
+window.showReviewModal = () => { renderReviewModalContent(); showModal('review-modal'); };
         window.hideReviewModal = () => hideModal('review-modal');
         window.showMapModal = () => showModal('map-modal');
-        window.hideMapModal = () => hideModal('map-modal');
+window.hideMapModal = () => hideModal('map-modal');
         
         // Fact Modal specific functions
         window.showFactModal = (clueNumber) => {
             const fact = TRAIL_CLUES[clueNumber].fact;
-            document.getElementById('fact-content').innerHTML = fact;
+document.getElementById('fact-content').innerHTML = fact;
             document.getElementById('fact-modal-content').dataset.clue = clueNumber;
             APP_STATE.isPausedForFact = true;
             pauseTimer();
             showModal('fact-modal');
         };
-        
-        window.hideFactModal = () => {
+window.hideFactModal = () => {
             APP_STATE.isPausedForFact = false;
-            startTimer(); 
-            hideModal('fact-modal');
+            startTimer();
+hideModal('fact-modal');
             render(); // Re-render the trail view to update the state and show navigation
         };
-
-
-        // --- CONFETTI ANIMATION ---
+// --- CONFETTI ANIMATION ---
 
         const showConfetti = () => {
             const container = document.getElementById('confetti-container');
-            const colors = ['#fde047', '#3b82f6', '#10b981', '#f87171', '#a78bfa']; // Yellow, Blue, Green, Red, Purple
+const colors = ['#fde047', '#3b82f6', '#10b981', '#f87171', '#a78bfa']; // Yellow, Blue, Green, Red, Purple
             const numPieces = 30;
-
-            for (let i = 0; i < numPieces; i++) {
+for (let i = 0; i < numPieces; i++) {
                 const piece = document.createElement('div');
-                piece.classList.add('confetti-piece');
+piece.classList.add('confetti-piece');
                 piece.style.setProperty('--color', colors[Math.floor(Math.random() * colors.length)]);
                 piece.style.left = `${Math.random() * 100}vw`;
-                piece.style.top = `${Math.random() * -10}vh`; // Start above viewport
+                piece.style.top = `${Math.random() * -10}vh`;
+// Start above viewport
                 piece.style.animationDelay = `${Math.random() * 0.5}s`;
-                piece.style.transform = `scale(${Math.random() * 0.5 + 0.5}) rotate(${Math.random() * 360}deg)`;
+piece.style.transform = `scale(${Math.random() * 0.5 + 0.5}) rotate(${Math.random() * 360}deg)`;
                 piece.style.animationDuration = `${Math.random() * 2 + 2}s`;
                 piece.style.opacity = 1;
                 container.appendChild(piece);
             }
-
             // Clean up the confetti pieces after the animation
             setTimeout(() => {
                 container.innerHTML = '';
@@ -519,9 +543,9 @@
 
         // --- GAME LOGIC ---
 
-        const confirmReset = () => {
+        window.confirmReset = () => {
             const input = document.getElementById('reset-password-input').value;
-            if (input === RESET_PASSWORD) {
+if (input === RESET_PASSWORD) {
                 resetGame(true);
                 hideResetConfirmation();
             } else {
@@ -533,15 +557,13 @@
             if (!confirm) {
                 showResetConfirmation();
                 return;
-            }
-
+}
             // Clear all state variables
             Object.keys(APP_STATE).forEach(key => {
                 if (key !== 'timerInterval' && key !== 'isPausedForFact') APP_STATE[key] = (typeof APP_STATE[key] === 'number') ? 0 : (Array.isArray(APP_STATE[key]) ? [] : (typeof APP_STATE[key] === 'object' ? {} : null));
             });
-            APP_STATE.view = 'home';
-
-            localStorage.clear(); 
+APP_STATE.view = 'home';
+            localStorage.clear();
             pauseTimer();
             showMessage("Mission progress has been <strong>wiped</strong>. Good luck!", 2500);
             render();
@@ -550,181 +572,86 @@
         const handleTeamSelect = (teamName) => {
             if (APP_STATE.teamName && APP_STATE.teamName !== teamName) {
                 showMessage(`Switched to Team <strong>${teamName}</strong>. Remember to <strong>reset</strong> if starting a new trail.`, 4000);
-            }
+}
             APP_STATE.teamName = teamName;
-            APP_STATE.currentTrail = TEAM_ROUTES[teamName] || null; 
-            saveState(); 
+            APP_STATE.currentTrail = TEAM_ROUTES[teamName] || null;
+            saveState();
         };
 
         const startMission = () => {
             if (!APP_STATE.teamName || !APP_STATE.currentTrail) {
                 showMessage('Please select your <strong>team</strong> first!', 2000);
                 return;
-            }
+}
             APP_STATE.view = 'trail';
             startTimer();
-            saveState(); 
+            saveState();
         };
-        
+
         const normalizeAnswer = (answer) => {
             if (!answer) return '';
-            return answer.toString().toUpperCase().trim().replace(/[^\w\s\.\-,\/]/g, '').replace(/\s+/g, ' '); 
+return answer.toString().toUpperCase().trim().replace(/[^\w\s\.\-,\/]/g, '').replace(/\s+/g, ' ');
         };
 
         const checkClueAnswer = (clueNumber) => {
-            if (APP_STATE.isPausedForFact) return; // Prevent interaction during modal
-
+            if (APP_STATE.isPausedForFact) return;
+// Prevent interaction during modal
             const inputElement = document.getElementById(`clue-input-${clueNumber}`);
             const userInput = inputElement.value;
             const correctValue = TRAIL_CLUES[clueNumber].answer;
-            
-            const normalizedInput = normalizeAnswer(userInput);
+const normalizedInput = normalizeAnswer(userInput);
             const normalizedCorrect = normalizeAnswer(correctValue);
-
             const isBypass = normalizedInput === BYPASS_KEY;
-            let isCorrect = isBypass || (normalizedInput === normalizedCorrect); 
+            let isCorrect = isBypass ||
+(normalizedInput === normalizedCorrect);
 
             // --- Special handling for flexible answers ---
             if (clueNumber === 7) {
                 // Allows DELME/RADCLIFFE or RADCLIFFE/DELME
                 const val1 = normalizeAnswer('DELME');
-                const val2 = normalizeAnswer('RADCLIFFE');
-                
+const val2 = normalizeAnswer('RADCLIFFE');
                 const inputParts = normalizedInput.split('/').map(p => p.trim());
-                if (
+if (
                     (inputParts.includes(val1) && inputParts.includes(val2)) ||
                     (normalizedInput.includes(val1) && normalizedInput.includes(val2))
                 ) {
                     isCorrect = true;
-                }
+}
             }
-            
             // Allow numbers as strings for simple numerical answers (Clues 2, 4, 8)
             if (['2', '4', '8'].includes(String(clueNumber)) && !isNaN(normalizedInput) && normalizedInput === normalizedCorrect) {
-                 isCorrect = true;
-            }
-            
+                isCorrect = true;
+}
             // Allow numbers as strings for simple numerical answers (Clues 1, 3, 5, 6)
-             if (['1', '3', '5', '6'].includes(String(clueNumber)) && normalizedInput === normalizedCorrect) {
-                 isCorrect = true;
-            }
+            if (['1', '3', '5', '6'].includes(String(clueNumber)) && normalizedInput === normalizedCorrect) {
+                isCorrect = true;
+}
 
 
             if (isCorrect) {
-                APP_STATE.answers[clueNumber] = userInput; 
-                APP_STATE.solvedBySkip[clueNumber] = 0; 
-                APP_STATE.attempts[clueNumber] = 0; 
-                
+                APP_STATE.answers[clueNumber] = userInput;
+                APP_STATE.solvedBySkip[clueNumber] = 0;
+                APP_STATE.attempts[clueNumber] = 0;
                 showConfetti(); // Trigger confetti!
-                showMessage(isBypass ? `🕵️ Master Key accepted for Clue <strong>${clueNumber}</strong>!` : `✅ Clue <strong>${clueNumber}</strong> solved!`, 1500);
-                
+showMessage(isBypass ? `🕵️ Master Key accepted for Clue <strong>${clueNumber}</strong>!` : `✅ Clue <strong>${clueNumber}</strong> solved!`, 1500);
+
                 // --- SHEETS SUBMISSION: SOLVED ---
                 sendToSheets(clueNumber, 'SOLVED', userInput, 0);
 
                 // Save state and show the fact modal
-                saveState(); 
+                saveState();
                 showFactModal(clueNumber);
-                
+
             } else {
                 const currentAttempts = (APP_STATE.attempts[clueNumber] || 0) + 1;
                 APP_STATE.attempts[clueNumber] = currentAttempts;
-                saveState(); 
-                
-                if (currentAttempts === 3) {
-                     showMessage(`🤔 Wrong answer! A <strong>hint</strong> is now available for Clue <strong>${clueNumber}</strong>.`, 3000);
-                } else if (currentAttempts === 5) {
-                     showMessage(`⚠️ 5 wrong attempts! You can now <strong>skip</strong> with a ${SKIP_PENALTY / 60}-minute penalty.`, 4000);
-                } else {
+                saveState();
+if (currentAttempts === 3) {
+                    showMessage(`🤔 Wrong answer! A <strong>hint</strong> is now available for Clue <strong>${clueNumber}</strong>.`, 3000);
+} else if (currentAttempts === 5) {
+                    showMessage(`⚠️ 5 wrong attempts! You can now <strong>skip</strong> with a ${SKIP_PENALTY / 60}-minute penalty.`, 4000);
+} else {
                     showMessage(`❌ That doesn't seem right. Keep searching!`);
-                }
-                
-                inputElement.classList.add('border-red-500');
-                setTimeout(() => inputElement.classList.remove('border-red-500'), 1000);
-                render(); 
-            }
-        };
-        
-        const showAndUseHint = (clueNumber) => {
-            if (APP_STATE.hintsUsed[clueNumber]) return;
-            
-            APP_STATE.hintsUsed[clueNumber] = 1; 
-            APP_STATE.penaltySeconds += HINT_PENALTY; 
-            
-            // --- SHEETS SUBMISSION: HINT USED ---
-            sendToSheets(clueNumber, 'HINT_USED', 'HINT', HINT_PENALTY);
-            
-            saveState(); 
-            
-            const hintContainer = document.getElementById(`hint-container-${clueNumber}`);
-            if (hintContainer) {
-                hintContainer.classList.add('hint-revealed');
-            }
-            
-            showMessage(`💡 Hint used for Clue <strong>${clueNumber}</strong>! ${HINT_PENALTY / 60} minute penalty added to final time.`, 3000);
-            render(); 
-        };
-
-        const skipClue = (clueNumber) => {
-            const key = clueNumber;
-            if (APP_STATE.skipsUsed[key]) return;
-            
-            APP_STATE.answers[key] = 'SKIPPED'; 
-            APP_STATE.solvedBySkip[key] = 1; 
-            APP_STATE.skipsUsed[key] = 1; 
-            APP_STATE.attempts[key] = 0; 
-            APP_STATE.penaltySeconds += SKIP_PENALTY; 
-            
-            // --- SHEETS SUBMISSION: CLUE SKIPPED ---
-            sendToSheets(clueNumber, 'SKIPPED', 'SKIPPED', SKIP_PENALTY);
-
-            if (key === 'final') {
-                APP_STATE.endTime = Date.now();
-                pauseTimer();
-            }
-
-            showMessage(`⏩ Clue <strong>${key}</strong> skipped! ${SKIP_PENALTY / 60} minute penalty added to final time.`, 3000);
-            saveState(); 
-        };
-
-        const checkFinalAnswer = () => {
-            const clueNumber = 'final';
-            const inputElement = document.getElementById('final-input');
-            const userInput = inputElement.value;
-            const targetAnswer = TRAIL_FINAL;
-
-            if (!allCluesFinished()) {
-                showMessage("Solve or skip all 8 clues before attempting the final phrase!");
-                return;
-            }
-            
-            const normalizedInput = normalizeAnswer(userInput);
-            const isBypass = normalizedInput === BYPASS_KEY;
-            const isCorrect = isBypass || (normalizedInput === normalizeAnswer(targetAnswer));
-
-            if (isCorrect) {
-                APP_STATE.answers[clueNumber] = userInput;
-                APP_STATE.solvedBySkip[clueNumber] = 0; 
-                APP_STATE.endTime = Date.now();
-                pauseTimer(); 
-                
-                // --- SHEETS SUBMISSION: FINAL COMPLETE ---
-                sendToSheets(clueNumber, 'FINAL_COMPLETE', userInput, 0);
-
-                saveState(); 
-                showConfetti();
-                showMessage(`🎉 Final Phrase Cracked! <strong>Time recorded.</strong>`, 2500);
-                render(); 
-            } else {
-                const currentAttempts = (APP_STATE.attempts[clueNumber] || 0) + 1;
-                APP_STATE.attempts[clueNumber] = currentAttempts;
-                saveState(); 
-
-                if (currentAttempts === 3) {
-                     showMessage(`🤔 Wrong phrase! A <strong>final hint</strong> is now available.`, 3000);
-                } else if (currentAttempts === 5) {
-                     showMessage(`⚠️ 5 wrong attempts! You can now <strong>skip</strong> the final puzzle with a ${SKIP_PENALTY / 60}-minute penalty.`, 4000);
-                } else {
-                    showMessage(`❌ Incorrect phrase. Review your clues!`);
                 }
 
                 inputElement.classList.add('border-red-500');
@@ -733,454 +660,466 @@
             }
         };
 
-        const getCorrectlyAnsweredClueCount = () => {
-            let correctCount = 0;
-            for (const clueNum in TRAIL_CLUES) {
-                if (getClueDisplayState(clueNum) === 'solved') {
-                     correctCount++;
-                }
-            }
-            return correctCount;
+        const showAndUseHint = (clueNumber) => {
+            if (APP_STATE.hintsUsed[clueNumber]) return;
+            APP_STATE.hintsUsed[clueNumber] = 1;
+            APP_STATE.penaltySeconds += HINT_PENALTY;
+
+            // --- SHEETS SUBMISSION: HINT USED ---
+            sendToSheets(clueNumber, 'HINT_USED', 'HINT', HINT_PENALTY);
+
+            saveState();
+
+            const hintContainer = document.getElementById(`hint-container-${clueNumber}`);
+            if (hintContainer) {
+                hintContainer.classList.add('hint-revealed');
+}
+showMessage(`💡 Hint used for Clue <strong>${clueNumber}</strong>! ${HINT_PENALTY / 60} minute penalty added to final time.`, 3000);
+
+            render();
         };
 
-        const generateResultsMailtoLink = (finalTime, penaltyMin) => {
-            const totalElapsedSeconds = calculateElapsedSeconds();
-            const correctCluesCount = getCorrectlyAnsweredClueCount();
-            const finalClueState = getClueDisplayState('final');
-            const totalHintsUsed = Object.values(APP_STATE.hintsUsed).reduce((sum, count) => sum + count, 0);
-            const totalSkipsUsed = Object.values(APP_STATE.skipsUsed).reduce((sum, count) => sum + count, 0);
-            const avgTime = calculateAverageTimePerClue(totalElapsedSeconds);
-            const skipsDetail = Object.keys(APP_STATE.skipsUsed).filter(key => APP_STATE.skipsUsed[key] > 0).join(', ');
-            const hintsDetail = Object.keys(APP_STATE.hintsUsed).filter(key => APP_STATE.hintsUsed[key] > 0).join(', ');
+        const skipClue = (clueNumber) => {
+            const key = clueNumber;
+            if (APP_STATE.skipsUsed[key]) return;
+            APP_STATE.answers[key] = 'SKIPPED';
+            APP_STATE.solvedBySkip[key] = 1;
+APP_STATE.skipsUsed[key] = 1;
+            APP_STATE.attempts[key] = 0;
+            APP_STATE.penaltySeconds += SKIP_PENALTY;
 
-            const subject = encodeURIComponent(`Hitchin History Detectives - Results for Team ${APP_STATE.teamName.replace(/[\uD800-\uDBFF\uDC00-\uDFFF]/g, '')}`); 
-            
-            let body = `Team Name: ${APP_STATE.teamName}`;
-            body += `\nFinal Time (including penalty): ${finalTime}`;
-            body += `\nAverage Time per Question: ${avgTime}`;
-            body += `\n\n--- MISSION STATS ---`;
-            body += `\nCorrect Clues (No Skip): ${correctCluesCount}/8`;
-            body += `\nFinal Puzzle Solved: ${finalClueState === 'solved' ? 'YES' : (finalClueState === 'skipped' ? 'SKIPPED (Penalty Applied)' : 'NO')}`;
-            body += `\n\nTotal Penalty Time: ${penaltyMin} minutes`;
-            body += `\n\nTotal Hints Used: ${totalHintsUsed} (Clues: ${hintsDetail || 'None'})`;
-            body += `\nTotal Skips Used: ${totalSkipsUsed} (Clues: ${skipsDetail || 'None'})`;
-            body += `\n\n--- END OF REPORT ---`;
+            // --- SHEETS SUBMISSION: CLUE SKIPPED ---
+            sendToSheets(clueNumber, 'SKIPPED', 'SKIPPED', SKIP_PENALTY);
 
-            const encodedBody = encodeURIComponent(body).replace(/%0A/g, '%0D%0A'); 
+            showMessage(`⏩ Clue <strong>${clueNumber}</strong> skipped! ${SKIP_PENALTY / 60} minute penalty added to final time.`, 3000);
 
-            return `mailto:${RESULTS_EMAIL}?subject=${subject}&body=${encodedBody}`;
+            saveState();
+            render();
         };
-        
-        // --- RENDERING VIEWS ---
 
-        const renderInstructions = (page) => {
-            let title, steps;
+
+        // --- RENDERING FUNCTIONS (HOMEPAGE) ---
+
+        const renderHomeScreen = () => {
             
-            if (page === 'home') {
-                title = 'Getting Started';
-                steps = [
-                    '1. Select your <strong>Team Name</strong> from the dropdown.',
-                    '2. Review your <strong>Assigned Route</strong> and <strong>Starting Location</strong>.',
-                    '3. Click <strong>START MISSION</strong> to begin the timer and see your first clue.'
-                ];
-            } else if (page === 'trail') {
-                title = 'Clue Solving Rules';
-                steps = [
-                    '1. Find the <strong>location</strong> based on the clue description.',
-                    '2. Enter your answer and hit <strong>Check</strong>.',
-                    '3. 3 wrong attempts reveals a <strong>Hint</strong> (1 min penalty).',
-                    '4. 5 wrong attempts attempts reveals a <strong>Skip</strong> button (5 min penalty).'
-                ];
-            } else if (page === 'final') {
-                title = 'Mission Review';
-                steps = [
-                    '1. If your mission is not complete, solve the final puzzle (or skip it).',
-                    '2. Use the <strong>Review Clue Answers</strong> button to see your answers.',
-                    '3. Click the <strong>Email Results</strong> button to submit your score to your leader.'
-                ];
-            }
+            const teamButtons = Object.keys(TEAM_ROUTES).map(teamName => {
+                const isActive = APP_STATE.teamName === teamName;
+                const activeClass = isActive ? 'bg-indigo-600 text-white shadow-lg' : 'bg-white text-indigo-600 hover:bg-indigo-50 border border-indigo-300';
+                
+                return `<button onclick="window.handleTeamSelect('${teamName}')"
+                                class="w-full p-3 rounded-lg font-bold transition-colors ${activeClass}">
+                            ${teamName}
+                        </button>`;
+            }).join('');
+            
+            const selectedTeamDisplay = APP_STATE.teamName ?
+                `<div class="mt-4 text-center text-lg font-semibold text-indigo-700">Team Selected: ${APP_STATE.teamName}</div>` :
+                `<div class="mt-4 text-center text-gray-500 italic">Select your team to begin.</div>`;
 
+            const isReady = APP_STATE.teamName !== '';
+            
             return `
-                <div class="mb-6 p-3 bg-yellow-50 border-l-4 border-yellow-500 rounded-lg shadow-sm">
-                    <h3 class="text-sm font-bold text-yellow-800 mb-1">${title}</h3>
-                    <ul class="list-none space-y-1 text-xs text-yellow-700 ml-0 pl-0">
-                        ${steps.map(step => `<li>${step}</li>`).join('')}
-                    </ul>
+                <h2 class="text-2xl font-bold text-indigo-700 mb-4 border-b pb-2">1. Select Your Team</h2>
+                <div class="space-y-3">
+                    ${teamButtons}
+                </div>
+                ${selectedTeamDisplay}
+
+                <h2 class="text-2xl font-bold text-indigo-700 mt-8 mb-4 border-b pb-2">2. Mission Control</h2>
+                
+                <div class="p-4 bg-yellow-50 border-l-4 border-yellow-500 text-yellow-800 rounded-lg mb-4">
+                    <p class="font-semibold">Starting Location:</p>
+                    <p>${APP_STATE.currentTrail ? START_LOCATIONS[APP_STATE.currentTrail] : 'Select a team to see the start point.'}</p>
+                </div>
+                
+                <button 
+                    onclick="window.startMission()" 
+                    ${isReady ? '' : 'disabled'}
+                    class="w-full py-3 px-4 bg-green-600 text-white font-extrabold rounded-lg shadow-xl hover:bg-green-700 transition duration-150 ${isReady ? '' : 'opacity-50 cursor-not-allowed'}"
+                >
+                    ${APP_STATE.startTime ? 'RESUME MISSION' : 'START NEW MISSION'}
+                </button>
+                
+                <div class="mt-6 text-center">
+                    <button onclick="window.resetGame()" class="text-sm font-semibold text-red-600 hover:text-red-800">
+                        Wipe All Progress (Admin Password Required)
+                    </button>
                 </div>
             `;
         };
 
-        const renderHomeScreen = () => {
-            const solvedCount = Object.keys(TRAIL_CLUES).filter(num => getClueDisplayState(num) === 'solved').length;
-            const finishedCount = Object.keys(TRAIL_CLUES).filter(num => getClueDisplayState(num) !== 'unsolved').length;
-            const currentRoute = APP_STATE.teamName ? TEAM_ROUTES[APP_STATE.teamName] : 'N/A';
-            const startLocation = APP_STATE.teamName ? START_LOCATIONS[currentRoute] : 'Select a team to see start location.';
-            const canStart = !!APP_STATE.teamName;
-            
+        // --- RENDERING FUNCTIONS (TRAIL VIEW) ---
+
+        const renderNavigation = (currentClueNumber, nextClueNumber) => {
+            const currentClueId = String(currentClueNumber);
+            const nextClueId = String(nextClueNumber);
+
+            const instruction = TRAIL_NAVIGATION[currentClueId]?.[nextClueId];
+
+            if (!instruction) {
+                return '<p class="text-md font-semibold text-gray-600 italic">No specific navigation instructions available for this jump.</p>';
+            }
+
             return `
-                <div class="text-center mb-6">
-                    <h2 class="text-2xl font-bold text-gray-800 mt-2">Start Your Mission</h2>
+                <div class="p-4 bg-indigo-50 border-l-4 border-indigo-400 text-indigo-800 rounded-lg">
+                    <p class="font-bold mb-1">Navigation Hint:</p>
+                    <p>${instruction}</p>
+                    <button onclick="window.showMapModal()" class="text-sm font-semibold text-indigo-600 hover:text-indigo-800 mt-2 flex items-center">
+                        <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+                        View Map
+                    </button>
                 </div>
+            `;
+        };
 
-                ${renderInstructions('home')}
+        const renderClueCard = (clueNumber, isCurrent) => {
+            const clue = TRAIL_CLUES[clueNumber];
+            const state = getClueDisplayState(clueNumber);
+            const isSolved = state === 'solved';
+            const isSkipped = state === 'skipped';
+            const attemptCount = APP_STATE.attempts[clueNumber] || 0;
+            const hintUsed = APP_STATE.hintsUsed[clueNumber];
+            const skipUsed = APP_STATE.skipsUsed[clueNumber];
+            
+            let cardClasses = 'p-5 rounded-xl shadow-md transition-all duration-300';
+            let titleClasses = 'text-xl font-bold mb-3';
+            let content = '';
 
-                <div class="mb-6 p-4 border border-gray-300 rounded-xl bg-gray-50">
-                    <label for="team-name-select" class="block text-sm font-medium text-gray-700 mb-1">Select Your Team Name:</label>
-                    <select 
-                        id="team-name-select" 
-                        onchange="handleTeamSelect(this.value)"
-                        class="w-full p-3 border rounded-lg text-gray-700 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 bg-white"
-                    >
-                        <option value="" disabled ${!APP_STATE.teamName ? 'selected' : ''}>-- Select Team --</option>
-                        ${Object.keys(TEAM_ROUTES).map(team => 
-                            `<option value="${team}" ${APP_STATE.teamName === team ? 'selected' : ''}>${team}</option>`
-                        ).join('')}
-                    </select>
-                    <p class="text-xs text-gray-500 mt-1">Selecting a new team does not automatically reset your progress.</p>
-                </div>
+            if (isSolved) {
+                cardClasses += ' bg-green-50 border-2 border-green-400 clue-solved';
+                titleClasses += ' text-green-700';
+                content = `
+                    <p class="text-lg text-green-600 font-semibold">✅ Solved!</p>
+                    <p class="text-sm text-gray-500 mt-1">Your Answer: ${APP_STATE.answers[clueNumber]}</p>
+                    <p class="text-sm text-gray-500 mt-1">Hint used: ${hintUsed ? 'Yes' : 'No'}</p>
+                `;
+            } else if (isSkipped) {
+                cardClasses += ' bg-yellow-50 border-2 border-yellow-400';
+                titleClasses += ' text-yellow-700';
+                content = `
+                    <p class="text-lg text-yellow-600 font-semibold">⏭️ Skipped!</p>
+                    <p class="text-sm text-gray-500 mt-1">A ${SKIP_PENALTY / 60}-minute penalty was applied.</p>
+                `;
+            } else if (isCurrent) {
+                cardClasses += ' bg-white border-4 border-indigo-500 shadow-xl';
+                titleClasses += ' text-indigo-700';
                 
-                <div class="p-3 mb-6 bg-indigo-100 rounded-xl border border-indigo-300">
-                    <div class="flex justify-between items-center mb-3">
-                        <p class="text-indigo-700 font-bold">Progress: ${solvedCount} / ${Object.keys(TRAIL_CLUES).length} Clues Correct</p>
-                        <p class="text-indigo-700 text-sm">Finished: ${finishedCount}/8</p>
+                // Form for current clue
+                content = `
+                    <p class="text-gray-700 mb-4">${clue.description}</p>
+                    
+                    <div class="mb-4">
+                        <label for="clue-input-${clueNumber}" class="block text-sm font-medium text-gray-700 mb-1">Your Answer:</label>
+                        <input type="text" id="clue-input-${clueNumber}" placeholder="Enter your answer" 
+                                class="w-full p-3 border border-gray-300 rounded-lg text-lg focus:ring-indigo-500 focus:border-indigo-500">
+                        <p class="text-xs text-gray-500 mt-1">Current Attempts: ${attemptCount}</p>
                     </div>
 
-                    <div class="flex justify-end items-center border-t pt-3 space-x-2">
-                        <button onclick="window.resetGame(false)" class="text-xs text-red-600 hover:text-red-800 font-semibold underline">
-                            Reset Progress (Admin)
+                    <button onclick="window.checkClueAnswer(${clueNumber})" 
+                            class="check-btn w-full py-3 bg-indigo-600 text-white font-bold rounded-lg hover:bg-indigo-700 transition duration-150">
+                        Check Answer
+                    </button>
+                    
+                    <div id="hint-container-${clueNumber}" class="mt-4 ${hintUsed ? 'hint-revealed' : ''}">
+                        <button onclick="window.showAndUseHint(${clueNumber})" 
+                                ${attemptCount < 3 && !hintUsed ? 'disabled' : ''}
+                                class="w-full py-2 text-sm font-semibold rounded-lg ${hintUsed ? 'bg-green-100 text-green-700 cursor-default' : (attemptCount >= 3 ? 'text-indigo-600 hover:bg-indigo-50' : 'text-gray-400 cursor-not-allowed')}">
+                            ${hintUsed ? '💡 Hint Used: ' : (attemptCount >= 3 ? 'Get Hint' : 'Get Hint (3 attempts)')}
                         </button>
+                        <p class="hint-content text-sm p-3 mt-2 bg-green-50 border border-green-200 text-green-700 rounded-lg italic">
+                            ${clue.hint}
+                        </p>
                     </div>
                     
-                    ${allCluesFinished() ? `<div class="mt-3"><button onclick="window.APP_STATE.view='final'; window.render();" class="w-full text-sm text-yellow-600 hover:text-yellow-700 font-semibold underline p-2 bg-yellow-50 rounded-lg border border-yellow-300">Go to Final Puzzle</button></div>` : ''}
+                    <div class="mt-4">
+                        <button onclick="window.skipClue(${clueNumber})" 
+                                ${attemptCount < 5 && !skipUsed ? 'disabled' : ''}
+                                class="w-full py-2 text-sm font-semibold rounded-lg ${skipUsed ? 'bg-red-100 text-red-700 cursor-default' : (attemptCount >= 5 ? 'text-red-600 hover:bg-red-50' : 'text-gray-400 cursor-not-allowed')}">
+                            ${skipUsed ? '⏭️ Skipped' : (attemptCount >= 5 ? `Skip Clue (+${SKIP_PENALTY / 60} min penalty)` : 'Skip Clue (5 attempts required)')}
+                        </button>
+                    </div>
+                `;
+            } else {
+                cardClasses += ' bg-gray-100 border-2 border-gray-300 cursor-not-allowed';
+                titleClasses += ' text-gray-500';
+                content = '<p class="text-gray-500 italic">Clue will become available upon completion of the previous step.</p>';
+            }
 
-                </div>
-
-                <div class="mt-8 text-center p-4 bg-white rounded-xl shadow-lg border">
-                    <p class="text-lg font-bold text-gray-800 mb-2">Assigned Route: <span class="text-indigo-600">${currentRoute}</span></p>
-                    <p class="text-sm text-gray-600 mb-4">Starting Location: <strong>${startLocation}</strong></p>
-
-                    <button onclick="window.showMapModal()" class="text-sm text-blue-600 hover:text-blue-800 font-semibold flex items-center justify-center mb-4">
-                        <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/24/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.828 0l-4.243-4.243m10.606 0a9 9 0 11-4.95-4.95m4.95 4.95L12 10.9a1.998 1.998 0 012.828 0l4.243 4.243"></path></svg>
-                        Open Town Map
-                    </button>
-
-                    <button 
-                        onclick="window.startMission()" 
-                        class="w-full text-white font-bold py-3 px-4 rounded-lg check-btn transition duration-150 ease-in-out ${canStart ? 'bg-green-600 hover:bg-green-700' : 'bg-gray-400 cursor-not-allowed'}"
-                        ${!canStart ? 'disabled' : ''}
-                    >
-                        ${canStart ? `START MISSION (Trail ${currentRoute})` : 'Select a Team to Start'}
-                    </button>
+            return `
+                <div class="${cardClasses}" id="clue-card-${clueNumber}">
+                    <h3 class="${titleClasses}">${clueNumber}. ${clue.name}</h3>
+                    ${content}
                 </div>
             `;
         };
 
         const renderTrailView = () => {
-            if (!APP_STATE.isPausedForFact) startTimer(); 
-            const trailId = APP_STATE.currentTrail;
-            const clues = TRAILS_ORDER[trailId];
-            const startLocation = START_LOCATIONS[trailId];
+            const currentTrailId = APP_STATE.currentTrail;
+            const order = TRAILS_ORDER[currentTrailId];
+            
+            // Determine the current active clue number (the first one that hasn't been solved or skipped)
+            let currentClueNumber = null;
+            let lastFinishedClueNumber = null;
+
+            for (let i = 0; i < order.length; i++) {
+                const clueNum = order[i];
+                const state = getClueDisplayState(clueNum);
+                if (state === 'unsolved') {
+                    currentClueNumber = clueNum;
+                    break;
+                }
+                lastFinishedClueNumber = clueNum;
+            }
+            
+            if (currentClueNumber === null) {
+                // All 8 clues are finished, go to final screen
+                APP_STATE.view = 'final';
+                saveState();
+                return renderFinalView();
+            }
+
+            const clueCardsHtml = order.map((clueNum, index) => {
+                const isCurrent = clueNum === currentClueNumber;
+                return renderClueCard(clueNum, isCurrent);
+            }).join('');
+
+            let navigationHtml = '';
+            if (lastFinishedClueNumber !== null && currentClueNumber !== null) {
+                navigationHtml = renderNavigation(lastFinishedClueNumber, currentClueNumber);
+            }
+
+            return `
+                <div class="text-center mb-6">
+                    <button onclick="window.showReviewModal()" class="text-indigo-600 hover:text-indigo-800 font-semibold text-sm flex items-center mx-auto">
+                        <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path></svg>
+                        Review Answers & Penalties
+                    </button>
+                </div>
+                
+                ${navigationHtml ? `<div class="mb-6">${navigationHtml}</div>` : ''}
+
+                <div class="space-y-6">
+                    ${clueCardsHtml}
+                </div>
+                <div class="mt-8 text-center">
+                    <button onclick="window.showMapModal()" class="text-indigo-600 hover:text-indigo-800 font-semibold text-sm flex items-center mx-auto">
+                        <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+                        View Hitchin Town Map
+                    </button>
+                </div>
+            `;
+        };
+        
+        // --- RENDERING FUNCTIONS (REVIEW MODAL) ---
+        
+        const renderReviewModalContent = () => {
+            const container = document.getElementById('review-clues-container');
+            const clues = Object.keys(TRAIL_CLUES).map(Number);
+            
+            let totalPenaltyMinutes = APP_STATE.penaltySeconds / 60;
             
             let html = `
-                <h2 class="text-2xl font-bold text-indigo-700 mb-2">${APP_STATE.teamName}: Trail ${trailId}</h2>
-                <p class="text-sm text-gray-500 mb-6">Start Location: <strong>${startLocation}</strong></p>
-                
-                ${renderInstructions('trail')}
-
-                <div class="space-y-4">
+                <div class="mb-4 p-3 bg-indigo-50 rounded-lg">
+                    <p class="text-lg font-bold text-indigo-700">Total Penalty: ${totalPenaltyMinutes} minutes</p>
+                </div>
             `;
-
-            clues.forEach((clueNum, index) => {
+            
+            clues.forEach(clueNum => {
+                const clue = TRAIL_CLUES[clueNum];
                 const state = getClueDisplayState(clueNum);
-                const isSolved = state === 'solved';
-                const isSkipped = state === 'skipped';
-                const isFinished = isSolved || isSkipped;
-                const clueData = TRAIL_CLUES[clueNum];
-                const attemptCount = APP_STATE.attempts[clueNum] || 0;
-                const hintUsed = APP_STATE.hintsUsed[clueNum] || 0;
-                const isHintReady = attemptCount >= 3;
-                const isSkipReady = attemptCount >= 5;
-                const isDisabled = isFinished || APP_STATE.isPausedForFact;
-                const inputClass = isSolved ? 'input-correct' : (isSkipped ? 'skipped-input' : 'border-gray-300');
-                const inputValue = isSkipped ? 'SKIPPED' : (APP_STATE.answers[clueNum] || '');
-
-                const nextClueNum = index < clues.length - 1 ? clues[index + 1] : 'final';
-                const currentClueNum = clues[index];
+                const answer = APP_STATE.answers[clueNum] || 'N/A';
+                const attempts = APP_STATE.attempts[clueNum] || 0;
+                const hintUsed = APP_STATE.hintsUsed[clueNum];
+                const skipUsed = APP_STATE.skipsUsed[clueNum];
                 
-                let navigationText = '';
-                if (nextClueNum === 'final') {
-                    navigationText = TRAIL_NAVIGATION['final'];
-                } else if (TRAIL_NAVIGATION[currentClueNum] && TRAIL_NAVIGATION[currentClueNum][nextClueNum]) {
-                    navigationText = TRAIL_NAVIGATION[currentClueNum][nextClueNum];
+                let statusText;
+                let statusColor;
+                let penaltyText = '';
+                
+                if (state === 'solved') {
+                    statusText = 'Solved';
+                    statusColor = 'text-green-600';
+                    if (hintUsed) {
+                        penaltyText += `<span class="text-sm text-red-500 block">+${HINT_PENALTY / 60} min (Hint Used)</span>`;
+                    }
+                } else if (state === 'skipped') {
+                    statusText = 'Skipped';
+                    statusColor = 'text-yellow-600';
+                    penaltyText += `<span class="text-sm text-red-500 block">+${SKIP_PENALTY / 60} min (Skipped)</span>`;
+                } else {
+                    statusText = 'Unsolved';
+                    statusColor = 'text-gray-500';
                 }
-
-
+                
                 html += `
-                    <div class="p-3 rounded-xl border border-gray-200 ${isSolved ? 'bg-green-50 clue-solved' : (isSkipped ? 'bg-orange-50' : 'bg-gray-50')}">
-                        <div class="flex items-center mb-2">
-                            <span class="text-lg font-bold w-6 h-6 flex items-center justify-center rounded-full mr-3 ${isSolved ? 'bg-green-500 text-white' : (isSkipped ? 'bg-orange-500 text-white' : 'bg-indigo-500 text-white')}">${index + 1}</span>
-                            <h3 class="font-semibold text-gray-800">${clueData.name}</h3>
-                        </div>
-                        <p class="text-sm text-gray-600 mb-3 ml-9">${clueData.description}</p>
-                        
-                        <div class="ml-9 flex items-center space-x-2">
-                            <input 
-                                type="text" 
-                                id="clue-input-${clueNum}" 
-                                placeholder="${isDisabled ? (isSkipped ? 'Skipped' : 'Solved!') : 'Enter your answer'}" 
-                                value="${inputValue}"
-                                ${isDisabled ? 'disabled' : ''}
-                                class="w-full p-2 border rounded-lg text-gray-700 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 ${inputClass}"
-                            >
-                            ${!isDisabled ? `
-                                <button onclick="window.checkClueAnswer(${clueNum})" class="check-btn bg-indigo-600 text-white p-2 rounded-lg font-bold text-sm hover:bg-indigo-700 active:bg-indigo-800 flex-shrink-0">
-                                    Check
-                                </button>
-                            ` : `
-                                <span class="text-sm font-bold flex-shrink-0 ${isSolved ? 'text-green-600' : 'text-orange-600'}">
-                                    ${isSolved ? 'SOLVED' : 'SKIPPED'}
-                                </span>
-                            `}
-                        </div>
-
-                        ${!isDisabled && isHintReady ? `
-                            <div id="hint-container-${clueNum}" class="ml-9 mt-2 p-2 bg-indigo-50 border-l-4 border-indigo-400 text-sm text-indigo-800 rounded ${hintUsed > 0 ? 'hint-revealed' : ''}">
-                                <p class="font-bold mb-1">HINT AVAILABLE (Attempt ${attemptCount}):</p>
-                                
-                                ${hintUsed === 0 ? `
-                                    <button onclick="window.showAndUseHint(${clueNum})" class="mt-1 text-xs text-indigo-600 font-semibold underline hover:text-indigo-800">
-                                        Show Hint (+${HINT_PENALTY / 60} Min Penalty)
-                                    </button>
-                                ` : ''}
-
-                                <div class="hint-content">
-                                    <p>${clueData.hint}</p>
-                                    ${hintUsed > 0 ? `<p class="mt-2 text-xs text-indigo-700 font-semibold">Hint Used. (${HINT_PENALTY / 60} min penalty applied)</p>` : ''}
-                                </div>
-                            </div>
-                        ` : ''}
-
-                        ${!isDisabled && isSkipReady ? `
-                            <div class="ml-9 mt-3 pt-3 border-t border-red-200 text-right">
-                                <button onclick="window.skipClue(${clueNum})" class="bg-red-600 text-white font-bold py-1 px-3 rounded-lg hover:bg-red-700 text-xs shadow-md">
-                                    Skip Clue (+${SKIP_PENALTY / 60} Min Penalty)
-                                </button>
-                            </div>
-                        ` : ''}
+                    <div class="p-3 border rounded-lg">
+                        <p class="font-bold text-gray-800">${clueNum}. ${clue.name}</p>
+                        <p class="text-sm ${statusColor}">Status: ${statusText}</p>
+                        ${state !== 'unsolved' ? `<p class="text-sm text-gray-600">Answer: ${answer}</p>` : ''}
+                        ${penaltyText}
+                        ${state === 'unsolved' ? `<p class="text-sm text-gray-600">Attempts: ${attempts}</p>` : ''}
                     </div>
-                    
-                    ${isFinished && navigationText ? `
-                        <div class="p-3 my-4 bg-blue-100 rounded-xl border-l-4 border-blue-500 text-blue-800 font-semibold shadow-md">
-                            <p class="text-sm">➡️ <strong>Next Stop:</strong> ${navigationText}</p>
-                        </div>
-                    ` : ''}
                 `;
             });
-
-            html += `</div>`;
-
-            if (allCluesFinished()) {
-                html += `
-                    <div class="mt-8 text-center p-4 bg-yellow-100 rounded-xl border-2 border-yellow-400">
-                        <p class="text-lg font-bold text-yellow-800">All Clues Finished!</p>
-                        <p class="text-yellow-700 mb-3">Time to crack the final phrase and submit your mission.</p>
-                        <button onclick="window.APP_STATE.view='final'; window.render();" class="bg-yellow-600 text-white font-bold py-2 px-4 rounded-lg hover:bg-yellow-700">
-                            Go to Final Puzzle
-                        </button>
-                    </div>
-                `;
-            }
-
-            return html;
+            
+            container.innerHTML = html;
         };
+
+
+        // --- RENDERING FUNCTIONS (FINAL VIEW) ---
 
         const renderFinalView = () => {
-            const state = getClueDisplayState('final');
-            const isSolved = state === 'solved';
-            const isFinished = isSolved || state === 'skipped';
-            const finalTime = formatTime(calculateElapsedSeconds());
-            const penaltyMin = Math.round(APP_STATE.penaltySeconds / 60);
-            
-            return `
-                <h2 class="text-2xl font-bold text-red-700 mb-4 text-center">MISSION COMPLETE</h2>
-                <p class="text-center text-gray-600 mb-6">Team: <strong>${APP_STATE.teamName}</strong></p>
+            if (!APP_STATE.endTime) {
+                APP_STATE.endTime = Date.now();
+                localStorage.setItem('hitchinTrailEndTime', APP_STATE.endTime);
                 
-                ${renderInstructions('final')}
-
-                ${isFinished ? renderFinalSubmitted(finalTime, penaltyMin, state) : renderFinalChallenge()}
-
-                <div class="mt-8 pt-4 border-t border-gray-200">
-                     <button onclick="window.showReviewModal()" class="w-full bg-gray-200 text-gray-800 font-bold py-2 px-4 rounded-lg hover:bg-gray-300">
-                        Review Clue Answers
-                    </button>
-                    <p class="text-xs text-gray-500 mt-2">Check your submitted answers before final submission.</p>
-                </div>
-            `;
-        };
-
-        const renderFinalSubmitted = (finalTime, penaltyMin, state) => {
-            const emailLink = generateResultsMailtoLink(finalTime, penaltyMin);
-            const isSolved = state === 'solved';
+                // One final state save and sheets submission
+                saveState();
+                sendToSheets('final', 'FINAL_COMPLETE', TRAIL_FINAL, 0);
+            }
             
-            return `
-                <div class="text-center p-6 ${isSolved ? 'bg-green-100 border-4 border-green-500' : 'bg-orange-100 border-4 border-orange-500'} rounded-xl">
-                    <p class="text-3xl font-extrabold ${isSolved ? 'text-green-700' : 'text-orange-700'} mb-2">MISSION ${isSolved ? 'ACCOMPLISHED!' : 'FINISHED (Final Skipped)'}</p>
-                    <p class="text-xl font-semibold text-gray-800 mb-1">Final Time:</p>
-                    <p class="text-3xl font-extrabold ${isSolved ? 'text-green-600' : 'text-orange-600'} mb-2">${finalTime}</p>
-                    ${penaltyMin > 0 ? `<p class="text-sm text-red-500 font-bold mb-3">Includes a ${penaltyMin} minute time penalty.</p>` : ''}
-                    
-                    ${isSolved ? `
-                        <p class="text-base text-gray-700 mb-4">You have successfully cracked the final phrase:</p>
-                        <p class="text-2xl italic font-serif text-green-900 mt-2">"${TRAIL_FINAL}"</p>
-                    ` : `
-                        <p class="text-base text-gray-700 mb-4">The final puzzle was skipped (penalty applied).</p>
-                    `}
-                    
-                    <h3 class="text-lg font-bold text-gray-800 mt-6 mb-3">Submit Your Results</h3>
-                    <a href="${emailLink}" class="w-full inline-block bg-indigo-600 text-white font-bold py-3 px-4 rounded-lg hover:bg-indigo-700 check-btn transition duration-150 shadow-md">
-                        <svg class="w-5 h-5 inline mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/24/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8m-2 4v4a2 2 0 01-2 2H7a2 0 01-2-2v-4"></path></svg>
-                        Email Results to Scout Leader
-                    </a>
-                    <p class="mt-4 text-xs text-gray-500">This will open your device's email app with the results pre-filled.</p>
-                </div>
-            `;
-        }
-        
-        const renderFinalChallenge = () => {
-            const clueNumber = 'final';
-            const finalAttempts = APP_STATE.attempts[clueNumber] || 0;
-            const finalHintUsed = APP_STATE.hintsUsed[clueNumber] || 0;
-            const isFinalHintReady = finalAttempts >= 3;
-            const isFinalSkipReady = finalAttempts >= 5;
+            updateTimerDisplay(); // Ensure timer is stopped and final time is calculated
+            
+            const totalElapsedSeconds = calculateElapsedSeconds();
+            const totalElapsedFormatted = formatTime(totalElapsedSeconds);
+            const averageTime = calculateAverageTimePerClue(totalElapsedSeconds);
+            const finalPhraseState = getClueDisplayState('final');
+            const isFinished = finalPhraseState === 'solved';
 
-            if (!allCluesFinished()) {
-                return `
-                    <div class="text-center p-6 bg-red-100 rounded-xl border-2 border-red-400">
-                        <p class="text-lg font-bold text-red-800">CLUES REMAINING!</p>
-                        <p class="text-red-700 mt-2">You must solve or skip all 8 clues before attempting the final phrase.</p>
-                        <button onclick="window.APP_STATE.view='trail'; window.render();" class="mt-4 bg-red-600 text-white font-bold py-2 px-4 rounded-lg hover:bg-red-700">
-                            Return to Trail
+            let finalContent = '';
+            
+            if (isFinished) {
+                 finalContent = `
+                    <p class="text-lg font-bold text-green-700 mb-4">You successfully cracked the final code!</p>
+                    <div class="p-4 bg-green-100 rounded-lg mb-6">
+                        <p class="text-xl font-extrabold text-green-800">${TRAIL_FINAL}</p>
+                    </div>
+                `;
+            } else {
+                
+                const combinedWords = Object.keys(TRAIL_CLUES)
+                    .map(key => TRAIL_CLUES[key].fact.match(/'(.*?)'/))
+                    .filter(match => match && match[1])
+                    .map(match => match[1])
+                    .join(', ');
+                
+                finalContent = `
+                    <h3 class="text-xl font-bold text-indigo-700 mb-3">Final Challenge: The Key Phrase</h3>
+                    <p class="text-gray-700 mb-4">${TRAIL_FINAL_CLUE.description}</p>
+                    
+                    <div class="p-3 bg-indigo-50 rounded-lg mb-4">
+                        <p class="font-semibold text-sm text-indigo-800 mb-2">Collected Words:</p>
+                        <p class="text-sm text-indigo-600 font-mono">${combinedWords}</p>
+                    </div>
+                    
+                    <div class="mb-4">
+                        <label for="final-input" class="block text-sm font-medium text-gray-700 mb-1">Enter Final Phrase:</label>
+                        <input type="text" id="final-input" placeholder="Enter the full phrase" 
+                                class="w-full p-3 border border-gray-300 rounded-lg text-lg focus:ring-indigo-500 focus:border-indigo-500">
+                    </div>
+
+                    <button onclick="window.checkFinalAnswer()" 
+                            class="check-btn w-full py-3 bg-indigo-600 text-white font-bold rounded-lg hover:bg-indigo-700 transition duration-150">
+                        Submit Final Answer
+                    </button>
+                    
+                    <div class="mt-4 text-center">
+                        <button onclick="window.showAndUseHint('final')" 
+                                class="text-sm font-semibold text-red-600 hover:bg-red-50 py-1 px-3 rounded-lg">
+                            Show Final Answer (DANGER: NO PENALTY, BUT NO VICTORY!)
                         </button>
                     </div>
-                `;
+                </div>
+            `;
             }
+
             return `
                 <div class="text-center">
-                    <p class="text-lg font-semibold text-gray-800 mb-4">The Lost Phrase is:</p>
-                    <div class="text-2xl font-extrabold mb-2 p-4 border-2 border-dashed border-gray-300 rounded-lg bg-gray-50">
-                        "THE <span class="text-indigo-600">__________</span> BELONGS TO THOSE WHO <span class="text-indigo-600">__________</span> IT"
-                    </div>
-                    <p class="text-sm text-gray-600 italic mb-6">Hint: Look back at the key words in your solved clues!</p>
-
-
-                    <input 
-                        type="text" 
-                        id="final-input" 
-                        placeholder="Enter the complete final phrase" 
-                        class="w-full p-3 mb-4 border border-gray-300 rounded-lg text-lg text-gray-700 focus:ring-2 focus:ring-red-500 focus:border-red-500"
-                    >
-                    <button onclick="window.checkFinalAnswer()" class="w-full bg-red-600 text-white font-bold py-3 px-4 rounded-lg hover:bg-red-700 active:bg-red-800 check-btn">
-                        CRACK THE LEDGER
-                    </button>
+                    <h2 class="text-3xl font-extrabold text-indigo-800 mb-4">MISSION COMPLETE!</h2>
+                    <p class="text-xl text-gray-600 mb-6">Team ${APP_STATE.teamName} - ${TEAM_ROUTES[APP_STATE.teamName]}</p>
                     
-                    ${isFinalHintReady ? `
-                        <div id="hint-container-final" class="mt-4 p-2 bg-indigo-50 border-l-4 border-indigo-400 text-sm text-indigo-800 rounded ${finalHintUsed > 0 ? 'hint-revealed' : ''}">
-                            <p class="font-bold mb-1">FINAL HINT AVAILABLE (Attempt ${finalAttempts}):</p>
-                            
-                            ${finalHintUsed === 0 ? `
-                                <button onclick="window.showAndUseHint('final')" class="mt-1 text-xs text-indigo-600 font-semibold underline hover:text-indigo-800">
-                                    Show Hint (+${HINT_PENALTY / 60} Min Penalty)
-                                </button>
-                            ` : ''}
-
-                            <div class="hint-content">
-                                <p>${TRAIL_FINAL_CLUE.hint}</p>
-                                ${finalHintUsed > 0 ? `<p class="mt-2 text-xs text-indigo-700 font-semibold">Hint Used. (${HINT_PENALTY / 60} min penalty applied)</p>` : ''}
-                            </div>
+                    <div class="grid grid-cols-2 gap-4 mb-8">
+                        <div class="p-4 bg-indigo-600 text-white rounded-xl shadow-lg">
+                            <p class="text-sm font-medium opacity-80 uppercase">Final Time</p>
+                            <p class="text-2xl font-extrabold">${totalElapsedFormatted}</p>
                         </div>
-                    ` : ''}
-
-                    ${isFinalSkipReady && (APP_STATE.skipsUsed[clueNumber] || 0) === 0 ? `
-                        <div class="mt-4 pt-3 border-t border-red-200 text-right">
-                            <button onclick="window.skipClue('final')" class="bg-red-600 text-white font-bold py-1 px-3 rounded-lg hover:bg-red-700 text-xs shadow-md">
-                                Skip Final Puzzle (+${SKIP_PENALTY / 60} Min Penalty)
-                            </button>
-                        </div>
-                    ` : ''}
-
-                </div>
-            `;
-        }
-
-        const renderReviewModalContent = () => {
-            const trailId = APP_STATE.currentTrail;
-            if (!trailId) return 'Please start a mission first.';
-            
-            const clues = TRAILS_ORDER[trailId];
-            let html = '';
-
-            clues.forEach((clueNum, index) => {
-                const state = getClueDisplayState(clueNum);
-                const isSolved = state === 'solved';
-                const isSkipped = state === 'skipped';
-                const clueData = TRAIL_CLUES[clueNum];
-                const inputClass = isSolved ? 'input-correct' : (isSkipped ? 'skipped-input' : 'border-gray-300 bg-gray-100');
-                const inputValue = isSkipped ? 'SKIPPED' : (APP_STATE.answers[clueNum] || 'No answer submitted');
-
-                html += `
-                    <div class="p-3 rounded-xl border border-gray-200 ${isSolved ? 'bg-green-50' : (isSkipped ? 'bg-orange-50' : 'bg-white')}">
-                        <div class="flex items-center mb-2">
-                            <span class="text-lg font-bold w-6 h-6 flex items-center justify-center rounded-full mr-3 ${isSolved ? 'bg-green-500 text-white' : (isSkipped ? 'bg-orange-500 text-white' : 'bg-gray-500 text-white')}">${index + 1}</span>
-                            <h3 class="font-semibold text-gray-800">${clueData.name}</h3>
-                        </div>
-                        <p class="text-sm text-gray-600 mb-3 ml-9">Attempts: ${APP_STATE.attempts[clueNum] || 0}, Hints: ${APP_STATE.hintsUsed[clueNum] || 0}</p>
-                        
-                        <div class="ml-9 flex items-center space-x-2">
-                            <input 
-                                type="text" 
-                                value="${inputValue}"
-                                disabled
-                                class="w-full p-2 border rounded-lg text-gray-700 ${inputClass}"
-                            >
-                            <span class="text-sm font-bold flex-shrink-0 ${isSolved ? 'text-green-600' : (isSkipped ? 'text-orange-600' : 'text-gray-500')}">
-                                ${isSolved ? 'CORRECT' : (isSkipped ? 'SKIPPED' : 'PENDING')}
-                            </span>
+                        <div class="p-4 bg-indigo-100 text-indigo-800 rounded-xl shadow-lg">
+                            <p class="text-sm font-medium uppercase">Avg Time/Clue</p>
+                            <p class="text-2xl font-extrabold">${averageTime}</p>
                         </div>
                     </div>
-                `;
-            });
+                    
+                    ${finalContent}
 
-            const finalState = getClueDisplayState('final');
-            const finalInput = APP_STATE.answers['final'] || (finalState === 'skipped' ? 'SKIPPED' : 'Not yet solved');
-            const finalClass = finalState === 'solved' ? 'input-correct' : (finalState === 'skipped' ? 'skipped-input' : 'border-gray-300 bg-gray-100');
-            const finalLabel = finalState === 'solved' ? 'CORRECT' : (finalState === 'skipped' ? 'SKIPPED' : 'PENDING');
-            
-            html += `
-                <div class="p-3 rounded-xl border-2 border-red-500 bg-red-50">
-                    <h3 class="text-lg font-bold text-red-700 mb-2">FINAL PUZZLE</h3>
-                    <div class="ml-0 flex items-center space-x-2">
-                        <input 
-                            type="text" 
-                            value="${finalInput}"
-                            disabled
-                            class="w-full p-2 border rounded-lg text-gray-700 ${finalClass}"
-                        >
-                        <span class="text-sm font-bold flex-shrink-0 ${finalState === 'solved' ? 'text-green-600' : (finalState === 'skipped' ? 'text-orange-600' : 'text-gray-500')}">
-                            ${finalLabel}
-                        </span>
+                    <div class="mt-8 pt-4 border-t border-gray-200">
+                        <button onclick="window.resetGame(false)" class="text-sm font-semibold text-red-600 hover:text-red-800">
+                            Start a New Mission
+                        </button>
                     </div>
                 </div>
             `;
-            
-            document.getElementById('review-clues-container').innerHTML = html;
         };
         
-        // --- MAIN RENDER FUNCTION ---
+        const checkFinalAnswer = () => {
+            const inputElement = document.getElementById('final-input');
+            const userInput = inputElement.value;
+            const normalizedInput = normalizeAnswer(userInput);
+            const normalizedCorrect = normalizeAnswer(TRAIL_FINAL);
+            
+            if (normalizedInput === normalizedCorrect) {
+                APP_STATE.answers['final'] = userInput;
+                APP_STATE.solvedBySkip['final'] = 0;
+                
+                showConfetti();
+                showMessage(`🎉 MISSION SUCCESS! Final phrase cracked!`, 2000);
+                
+                APP_STATE.endTime = Date.now();
+                
+                saveState();
+                sendToSheets('final', 'FINAL_COMPLETE', userInput, 0);
+
+                render();
+            } else {
+                showMessage(`❌ That's not the final key. Try combining the words exactly.`, 3000);
+                
+                inputElement.classList.add('border-red-500');
+                setTimeout(() => inputElement.classList.remove('border-red-500'), 1000);
+            }
+        };
+        
+        const checkFinalAnswer_DEV = () => {
+             // If they choose to cheat/skip, just show the answer and mark solved
+            APP_STATE.answers['final'] = TRAIL_FINAL;
+            APP_STATE.solvedBySkip['final'] = 1;
+            
+            showConfetti();
+            showMessage(`🤫 Final phrase revealed. The answer is: ${TRAIL_FINAL}`, 4000);
+            
+            APP_STATE.endTime = Date.now();
+            
+            saveState();
+            sendToSheets('final', 'FINAL_COMPLETE', 'REVEALED', 0);
+            
+            render();
+        };
+        
+        
+        // Overload showAndUseHint for the final clue
+        const originalShowAndUseHint = window.showAndUseHint;
+        window.showAndUseHint = (clueNumber) => {
+            if (clueNumber === 'final') {
+                checkFinalAnswer_DEV();
+            } else {
+                originalShowAndUseHint(clueNumber);
+            }
+        };
+
+
+        // --- MAIN RENDER LOOP ---
 
         const render = () => {
             const mainView = document.getElementById('main-view');
             const homeButton = document.getElementById('home-nav-button');
-            const mapButton = document.getElementById('map-button');
             
             updateTimerDisplay();
 
@@ -1215,6 +1154,5 @@
         // Initialize the App
         document.addEventListener('DOMContentLoaded', initApp);
     </script>
-
 </body>
 </html>
